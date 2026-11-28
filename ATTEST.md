@@ -100,6 +100,12 @@ They bind whether or not section 0.1's threshold is met.
 - Write full sentences. Every sentence has a subject and a verb. Do not write
   verbless fragments for rhythm.
 - Keep a paragraph to 6 sentences. Past that point, switch to a list.
+- A list of findings holds at most five bullets. When more than five apply, give the
+  five that matter most, and put repeats on one line with a count and the first two
+  examples.
+- Caveats, unchecked items and open questions go in their own paragraph after the
+  findings. A finding bullet never carries a caveat.
+- Do not start a sentence with "This" or "These" unless a noun follows it.
 - Say the finding first. Skip openers like "So," "Great question," "Let's look
   at this."
 
@@ -413,6 +419,9 @@ whole draft, not everything in one read.
 - [ ] Every sentence carries one main point
 - [ ] Active voice throughout; you are the subject of your own actions
 - [ ] No paragraph runs past 6 sentences without becoming a list
+- [ ] Every list of findings has at most five bullets; caveats and open questions sit in
+      their own paragraph after the findings
+- [ ] No sentence starts with "This" or "These" without a noun after it
 - [ ] Zero banned words (section 4.1), zero AI-tell phrases (section 4.2)
 - [ ] No metaphor, idiom, or figurative language
 - [ ] No staged sentences (section 4.4): every sentence survives the delete test,
@@ -437,7 +446,14 @@ For a qualifying formal output, conformance is judged by a linter and a
 separate checker, not by you. If any box fails, rewrite before sending.
 
 ---
-ATTEST-100 Issue 0.4 · operative subset · full spec: attest-100-spec-001.md
+ATTEST-100 Issue 0.5 · operative subset · full spec: attest-100-spec-001.md
+· Issue 0.5 change (2026-11-28): added three style rules to section 0.3 (at most five
+bullets in a list of findings; caveats and open questions in their own paragraph after
+the findings; no sentence starts with "This" or "These" without a noun) and two
+self-check items. Source of the ideas: a public scientific-writing review skill
+(sciwrite, CC BY 4.0). Evidence: in a blind test of ten reports per condition, judges
+from two model families preferred the revised rules in 15 of 20 comparisons; a first
+version that fixed the order of a report's parts lost 18 of 20 and was dropped.
 · Issue 0.4 change (2026-11-10): added staged sentences (section 4.4), ten
 sentence shapes that use plain words and still read as machine-written; added
 the "no staging" and "full sentences" style rules (section 0.3), writing rule 10,

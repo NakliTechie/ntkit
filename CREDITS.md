@@ -24,6 +24,7 @@ Apache-2.0 notice: portions of `skills/forward-pass-nt/` and `skills/harden-nt/`
 
 | Source | Idea used in |
 |---|---|
+| [labarba/sciwrite](https://github.com/labarba/sciwrite) (Lorena Barba; after Kristin Sainani's *Writing in the Sciences*), skill text CC BY 4.0 | `ATTEST.md` §0.3: a cap on findings per list, caveats apart from findings, no bare "This" |
 | SWE-sweep, Lieret et al. 2026 ([paper](https://swesweep.com/paper)) | `forward-pass-nt`: hunt bugs by the repo's own contracts |
 | [jnsahaj/skills](https://github.com/jnsahaj/skills) `zero-tech-debt` | `forward-pass-nt`: one rule, one owner; structure tests; `autopilot-nt` loop |
 | Cursor `pstack` ([`model-the-domain`, `no-comments`](https://github.com/cursor/plugins/tree/main/pstack)) | `forward-pass-nt`: parallel state; comments as symptoms |

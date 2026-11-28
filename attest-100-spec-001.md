@@ -12,9 +12,9 @@ ATTEST.md is the operative standard; read it first.
 
 | Field | Value |
 |---|---|
-| Issue | 0.4 |
+| Issue | 0.5 |
 | Status | Reference spec. §§0–5 (posture, blocks, evidence classes, dictionary, writing rules) are in force — `ATTEST.md` is their operative subset, used every session. §6–8 (linter, governance change-form, adoption milestones) remain proposal-stage: `attest-lint` does not exist yet; no session has run under A/B conformance checking. |
-| Date | 2026-11-10 (Issue 0.4; Issue 0.3 2026-10-11; Issue 0.2 2026-09-23; Issue 0.1 drafted 2026-08-01) |
+| Date | 2026-11-28 (Issue 0.5; Issue 0.4 2026-11-10; Issue 0.3 2026-10-11; Issue 0.2 2026-09-23; Issue 0.1 drafted 2026-08-01) |
 | Maintainer | NakliTechie (governance model: STEMG-style, see §7) |
 | License | TBD (candidate: CC-BY-SA, publishable like Sidecar Doctrine) |
 | Lineage | ASD-STE100 Issue 9 (writing rules, controlled lexicon) · S1000D (typed content units) · RFC 2119/8174 (controlled semantic dimension) · NakliTechie Build Doctrine ("done is the verifier's word") · Wikipedia "Signs of AI writing" + arXiv word-frequency studies (Issue 0.2 readability zone, see §0) |
@@ -280,6 +280,17 @@ linter's word, never the agent's.
   evidence; removing them needs only a judgment that the ambiguity risk is gone.
 - **Precedence.** Where ATTEST-100 conflicts with a project's Agent Handoff, the
   handoff wins and the conflict is filed as a change form.
+- **Issue 0.5 change log (2026-11-28):** added three style rules to ATTEST.md §0.3
+  (at most five bullets in a list of findings; caveats and open questions in their
+  own paragraph after the findings; no sentence starts with "This" or "These"
+  without a noun) and two self-check items. Entry method: owner directive plus a
+  blind A/B test, not the ≥3-transcript-excerpts form; logged as an exception, as in
+  Issues 0.2 and 0.4. The test: ten source summaries, one writer per condition,
+  two judges from other model families, shuffled. The revised rules were preferred
+  in 15 of 20 comparisons (Codex 5 of 10, agy 10 of 10), with fewer sentences over
+  25 words (18 against 31) and fewer bullets (25 against 48). A first version that
+  also fixed the order of a report's parts lost 18 of 20 comparisons and was dropped.
+  One writer model, one run per condition, one report genre; the judges disagreed.
 - **Issue 0.4 change log (2026-11-10):** added rule 3.18 and ATTEST.md §4.4
   (staged sentences): ten sentence shapes that use plain words and still read as
   machine-written, each with a rewrite, plus three tests. Added the "no staging"

@@ -79,6 +79,8 @@ Rewrite `plan/pending.md` from existing `pending.md` plus the open and deferred 
 
 Existing items by judgment: actionable → `Now`, deferred but not abandoned → `Parked`, unanswered → `Open questions`. Anything genuinely unclear stays in `Now` and is flagged in the Step 7 summary.
 
+**A feature needs a reason to be in `Now`.** Adding is the easy direction, so the default for a new feature, mechanism or option is to leave it out. A bug fix, a finding from a dated report and an item the owner asked for in their own words carry their reason already. Any other item that adds something stays in `Now` only when the item or its record names a failure seen in this project or an open item it unblocks. For one that names neither, check the case against before you place it: what the project already has that does the job, the plain alternative (an instruction, an existing command), the state, options and rules it would add, and any stated principle of the project it works against. If no reason survives, move it to `## Parked` as `needs a reason: <strongest objection>`, keeping its tag. Never delete it and never invent a reason for it; the owner decides. List these in the Step 7 summary.
+
 ## Step 4: Refresh workplan.md
 
 Regenerate `plan/workplan.md` from the new pending `Now`, in the shape `/windup-nt` produces: each chunk gets a short title, 2–5 items from Now, and a rough size estimate ("30 min", "half day", "1–2 hours"). Items that don't yet cluster go under `## Unbatched`.
@@ -139,6 +141,7 @@ Replanned <project-name>.
 
 Folded into history.md: <N> daily summaries, <M> scratch files
 pending.md: <X> Now / <Y> Parked / <Z> Open questions
+[if any:] Parked for want of a reason: <N> (<item>: <objection>, one line each)
 workplan.md: <N> chunks, top chunk = "<title>"
 [if standing.md exists:] standing.md: <N> questions refreshed
 Archived to plan/_archive/: <count> files

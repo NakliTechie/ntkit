@@ -43,3 +43,4 @@ Apache-2.0 notice: portions of `skills/forward-pass-nt/` and `skills/harden-nt/`
 | Thermite (`iammrduncan/thermite`, Apache-2.0); Tan et al., "Scaling Discovery Requires Forgetting" (arXiv:2610.20563) | `lab-nt` judge check, re-measured HIGH-surprise wins, saved reverts, interleaving and per-leg noise floor, fork brief setting |
 | AREX-2 (BAAI, arXiv:2609.38288) | `lab-nt` leg diagnosis and round handoff |
 | Mainplane; REMORY (arXiv:2610.11287) | `windup-nt` and `resume-nt` "Pick up here" block |
+| birep, "LLM UI Smells" (public gist, no licence stated; ideas restated, no text copied) | `ux-review-nt`: generated-interface smells |

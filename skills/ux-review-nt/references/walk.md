@@ -11,3 +11,5 @@ Record it as a **numbered step narrative** ("1. Land → see X. 2. Click Y → m
 ## Phase 2b — Score the newcomer-friction lenses
 
 Score the journey and the surface on eight lenses: arrival and orientation · onboarding order (user need or build order) · IA and nav · progressive disclosure · time-to-first-value · consistency drift (the accretion tell) · empty, error and recovery states · affordances (web/native: visual signifiers; CLI: whether `--help` and error text surface the next move; TUI: whether a keybinding legend is on screen).
+
+Then read `ui-smells.md` and check the captured screens against it.

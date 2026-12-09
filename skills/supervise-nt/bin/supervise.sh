@@ -1,14 +1,15 @@
 #!/bin/sh
 # supervise.sh — watch delegated work that outlives the session: cloud jobs, long scripts, other agents' CLIs.
 #
-#   supervise.sh register NAME KIND [--probe CMD] [--eta MIN] [--note TEXT]   KIND: cloud|agent|cli|job
+#   supervise.sh register NAME KIND [--probe CMD] [--eta MIN] [--heartbeat PATH|cmd:CMD] [--max-stale MIN] [--note TEXT]
 #   supervise.sh checkin [NOTE]       probe every active delegation, print its state, stamp the ledger
 #   supervise.sh status               the same, without stamping the ledger
 #   supervise.sh done NAME [OUTCOME]  retire a delegation (a record stays under done/)
 #   supervise.sh supervise [--every SEC] [--stale SEC] [--idle-exit N]
 #        one looping supervisor per scope; run it detached. It alerts and exits 2 when work is running and
-#        nobody has checked in for --stale seconds (default 1200), and exits 3 when a delegation passes its
-#        ETA x 1.5 + 15 min. It exits 0 after N cycles with nothing running (default 2). Cycle: --every (1800).
+#        nobody has checked in for --stale seconds (default 1200), exits 3 when a delegation passes its
+#        ETA x 1.5 + 15 min, and exits 4 when a delegation's --heartbeat stops advancing for --max-stale
+#        minutes (default 20). It exits 0 after N cycles with nothing running (default 2). Cycle: --every (1800).
 #
 # PROBE: a shell command that exits 0 while the work still runs, for example `kill -0 12345`,
 #   `test ! -f /path/done.marker`, or a cloud CLI's describe call. No probe means "manual": the delegation
@@ -78,10 +79,49 @@ running() {  # 0 = still running, 1 = ended, 2 = probe timed out (counted as run
   [ "$rc" -eq 0 ]
 }
 
+file_mtime() {  # epoch seconds of file mtime, portable BSD/GNU
+  stat -f %m "$1" 2>/dev/null || stat -c %Y "$1" 2>/dev/null || echo 0
+}
+
+heartbeat_stale_min() {  # prints stale minutes if heartbeat is set and stalled; empty otherwise
+  hb=$(field "$1" heartbeat)
+  [ -z "$hb" ] && return 0
+  ms=$(field "$1" max_stale); ms=${ms:-20}
+  started=$(field "$1" started); started=${started:-$(now)}
+  now_s=$(now)
+  case $hb in
+    cmd:*)
+      cmd_str=${hb#cmd:}
+      val=$(sh -c "$cmd_str" 2>/dev/null | cksum | awk '{print $1}')
+      vf="$1.hb.val"; tf="$1.hb.ts"
+      prev=$(cat "$vf" 2>/dev/null || true)
+      if [ -n "$val" ] && [ "$val" != "$prev" ]; then
+        printf '%s\n' "$val" | put "$vf"
+        printf '%s\n' "$now_s" | put "$tf"
+        last_ts=$now_s
+      else
+        last_ts=$(cat "$tf" 2>/dev/null || echo "$started")
+      fi
+      ;;
+    *)
+      if [ -e "$hb" ]; then
+        last_ts=$(file_mtime "$hb")
+      else
+        last_ts=$started
+      fi
+      ;;
+  esac
+  stale_m=$(( (now_s - last_ts) / 60 ))
+  if [ "$stale_m" -ge "$ms" ]; then
+    echo "${stale_m}m/${ms}m"
+  fi
+}
+
 report() {  # one line per active delegation; sets LIVE to the count still running
   LIVE=0; any=0
   for f in "$D"/active/*; do
     [ -f "$f" ] || continue
+    case "$f" in *.hb.val|*.hb.ts|*.tmp.*) continue ;; esac
     any=1
     name=$(basename "$f"); kind=$(field "$f" kind); started=$(field "$f" started); eta=$(field "$f" eta)
     age=$(( ($(now) - ${started:-$(now)}) / 60 ))
@@ -89,6 +129,8 @@ report() {  # one line per active delegation; sets LIVE to the count still runni
     if [ "$rc" -ne 1 ]; then
       LIVE=$((LIVE + 1)); state=running
       [ "$rc" -eq 2 ] && state="PROBE TIMED OUT (counted as running)"
+      hb_stall=$(heartbeat_stale_min "$f")
+      if [ -n "$hb_stall" ]; then state="STALLED (no progress $hb_stall)"; fi
       if [ -n "$eta" ] && [ "$age" -gt $(( eta * 3 / 2 + 15 )) ]; then state="OVERDUE (eta ${eta}m)"; fi
     else
       state="ENDED per probe: run done $name"
@@ -117,19 +159,22 @@ case $cmd in
     name=$1 kind=$2; shift 2
     case $name in ''|*[!A-Za-z0-9._-]*|.*) echo "NAME must be letters, digits, dot, dash or underscore" >&2; exit 64 ;; esac
     case $kind in cloud|agent|cli|job) ;; *) echo "KIND must be cloud|agent|cli|job (a review run by another CLI is cli)" >&2; exit 64 ;; esac
-    probe="" eta="" note=""
+    probe="" eta="" note="" heartbeat="" max_stale=""
     while [ $# -gt 0 ]; do
       case $1 in
         --probe) [ $# -ge 2 ] || usage; probe=$2; shift 2 ;;
         --eta) [ $# -ge 2 ] || usage; eta=$(minutes "$2") || { echo "--eta takes minutes: 45, 45m or 2h" >&2; exit 64; }; shift 2 ;;
+        --heartbeat) [ $# -ge 2 ] || usage; heartbeat=$2; shift 2 ;;
+        --max-stale) [ $# -ge 2 ] || usage; max_stale=$(minutes "$2") || { echo "--max-stale takes minutes: 20, 20m or 1h" >&2; exit 64; }; shift 2 ;;
         --note) [ $# -ge 2 ] || usage; note=$2; shift 2 ;;
         *) echo "unknown argument $1" >&2; exit 64 ;;
       esac
     done
     [ -n "$eta" ] || { echo "--eta is required (minutes: 45, 45m or 2h)" >&2; exit 64; }
     case $kind in cloud|job) [ -n "$probe" ] || { echo "--probe is required for $kind" >&2; exit 64; } ;; esac
-    printf "name=%s\nkind=%s\nprobe=%s\neta=%s\nnote=%s\nstarted=%s\n" "$name" "$kind" "$probe" "$eta" "$note" "$(now)" | put "$D/active/$name" || exit 73
-    echo "registered $name ($kind) in $SCOPE${eta:+, eta ${eta}m}${probe:+, probe: $probe}"
+    printf "name=%s\nkind=%s\nprobe=%s\neta=%s\nheartbeat=%s\nmax_stale=%s\nnote=%s\nstarted=%s\n" \
+      "$name" "$kind" "$probe" "$eta" "$heartbeat" "$max_stale" "$note" "$(now)" | put "$D/active/$name" || exit 73
+    echo "registered $name ($kind) in $SCOPE${eta:+, eta ${eta}m}${heartbeat:+, heartbeat: $heartbeat (max-stale ${max_stale:-20}m)}${probe:+, probe: $probe}"
     alive || echo "note: no supervisor running for $SCOPE; start one detached: nohup ${NT_SUPERVISE_CMD:-$0} supervise >/dev/null 2>&1 &"
     ;;
   checkin|status)
@@ -147,7 +192,7 @@ case $cmd in
     case $name in */*|.*) echo "bad NAME" >&2; exit 64 ;; esac
     [ -f "$f" ] || { echo "no active delegation $name" >&2; exit 1; }
     { cat "$f"; echo "ended=$(now)"; echo "outcome=${2:-}"; } | put "$D/done/$name.$(now)" || exit 73
-    rm -f "$f"; echo "done: $name${2:+ — $2}"
+    rm -f "$f" "$f.hb.val" "$f.hb.ts"; echo "done: $name${2:+ — $2}"
     ;;
   supervise)
     every=1800 stale=1200 idle_exit=2
@@ -180,6 +225,10 @@ case $cmd in
       if [ "$ledger_age" -gt "$stale" ]; then
         notify "check-in lapsed $((ledger_age / 60)) min with $LIVE delegation(s) running"
         cat "$D/last-report.txt"; exit 2
+      fi
+      if grep -q STALLED "$D/last-report.txt"; then
+        notify "stalled: $(grep STALLED "$D/last-report.txt" | awk '{print $1}' | tr '\n' ' ')"
+        cat "$D/last-report.txt"; exit 4
       fi
       if grep -q OVERDUE "$D/last-report.txt"; then
         notify "overdue: $(grep OVERDUE "$D/last-report.txt" | awk '{print $1}' | tr '\n' ' ')"

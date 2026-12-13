@@ -418,6 +418,31 @@ hi_ = json.loads(Path(H, "lab.json").read_text())["ideas"]
 if [hi_[e].get("outcome") for e in ("h1", "h2", "h3", "h4", "h5", "h6", "h7", "h8", "h9")] != ["revert", "keep", "keep", "revert", "revert", "keep", None, "revert", None] or hi_["h1"]["actual"] != 110:
     failures.append(f"HIGH-surprise outcomes wrong: {hi_}")
 
+# held-out confirmation and replay: GOAL-MET needs one confirmed score per leg; every stored keep decision recomputes
+HO = "plan/lab/ho"
+expect("holdout refused without --holdout at init", run("holdout", D, "--base", "1", "--cand", "2", "--noise", "0.1"), 1, "without --holdout")
+expect("init with --holdout", run("init", HO, "--fence", "src/**", "--lock", "harness/**", "--experiments", "9", "--no-judge", "--holdout"), 0, "held-out confirmation required")
+expect("GOAL-MET refused with no held-out score", run("end", HO, "GOAL-MET"), 1, "run `lab.py holdout`")
+expect("predict ho1", run("predict", HO, "ho1", "--proposer", "t", "--predicted", "105"), 0)
+expect("keep ho1", run("keep", HO, "--id", "ho1", "--noise", "2", "--gate", "pass", "--base", "100", "100", "--cand", "105", "105"), 0, "KEEP")
+expect("predict ho2", run("predict", HO, "ho2", "--proposer", "t", "--predicted", "100"), 0)
+expect("keep ho2 reverts inside noise", run("keep", HO, "--id", "ho2", "--noise", "2", "--gate", "pass", "--base", "100", "100", "--cand", "101", "101"), 4, "REVERT")
+expect("replay reproduces the record", run("replay", HO), 0, "reproduces the record: yes")
+expect("holdout not confirmed", run("holdout", HO, "--base", "0.80", "0.80", "--cand", "0.81", "0.81", "--noise", "0.05"), 4, "NOT CONFIRMED")
+expect("holdout is scored once per leg", run("holdout", HO, "--base", "0.80", "--cand", "0.95", "--noise", "0.05"), 1, "already scored")
+expect("GOAL-MET refused on a missed held-out score", run("end", HO, "GOAL-MET"), 1, "did not confirm")
+expect("BUDGET still allowed", run("end", HO, "BUDGET"), 0, "ended BUDGET")
+expect("next leg", run("leg", HO, "--experiments", "9"), 0)
+expect("holdout confirmed in leg 2", run("holdout", HO, "--base", "0.80", "0.80", "--cand", "0.90", "0.90", "--noise", "0.05"), 0, "CONFIRMED")
+expect("GOAL-MET after a confirmed score", run("end", HO, "GOAL-MET"), 0, "ended GOAL-MET")
+ho_state = Path(HO, "lab.json"); ho_orig = ho_state.read_text()
+expect("replay after both legs", run("replay", HO), 0, "reproduces the record: yes")
+# a recorded verdict that no longer follows from its stored readings is a mismatch (seal re-written by hand)
+d_ = json.loads(ho_orig); d_["ideas"]["ho2"]["decision"]["cand"] = [110, 110]
+lab.save(HO, d_)
+expect("replay catches an edited reading", run("replay", HO), 1, "MISMATCH")
+lab.save(HO, json.loads(ho_orig))
+
 # every call left a ledger row
 rows = (lab.seal_dir() / "ledger.jsonl").read_text().splitlines()
 if not any('"event": "init"' in r for r in rows) or not any('"event": "child"' in r for r in rows):

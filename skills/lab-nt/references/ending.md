@@ -3,7 +3,7 @@
 ## Phase 2 — How a leg ends
 
 First exit wins, named in the leg report:
-- **GOAL-MET** — the threshold holds on a clean re-measure from the branch tip, with every gate passing **and** on the confirmation set, read once now, output cited. Never on self-report. A confirmation miss is a finding (the loop fit its own eval), reported as BUDGET or STAGNANT, not GOAL-MET.
+- **GOAL-MET** — the threshold holds on a clean re-measure from the branch tip, with every gate passing **and** on the confirmation set, read once now, output cited. Never on self-report. A confirmation miss is a finding (the loop fit its own eval), reported as BUDGET or STAGNANT, not GOAL-MET. For a campaign initialised with `--holdout`, record the read with `python3 $SKILL/bin/lab.py holdout <dir> --base <v..> --cand <v..> --noise <x>` (once per leg; a second call is refused) and `lab.py end` refuses GOAL-MET without a confirmed one.
 - **BUDGET** — clock, experiment, or usd cap reached (`spend` exit 3); best-so-far is already committed.
 - **STAGNANT** — the stagnation threshold or two "diminishing" verdicts; include the best hypothesis why.
 - **DRY-WELL** — nothing left inside the fence; report what widening it would mean and park the decision.
@@ -26,7 +26,9 @@ Record the exit with `python3 $SKILL/bin/lab.py end <dir> <STATE>` before writin
 
 Before the report, run a **leave-one-out check** when the leg kept two or more ideas: revert each kept idea alone from the best-so-far and measure once. An idea whose removal costs less than the noise floor did not earn its place; list it under Kept with "removal costs < noise" and recommend dropping it in Re-arm. This costs one experiment per kept idea and is booked against the leg's budget; skip it, saying so, when the budget is spent.
 
-Tear down first. Stop or delete every outside resource this leg created (cloud instances, endpoints, volumes, tunnels, scheduled jobs, fork and child worktrees) unless the contract keeps it; never touch one the leg found running. Secrets and anything published are listed, not deleted. Then audit the trail: every kept experiment maps to a commit, every number to a harness output, every revert is in the story, and `python3 $SKILL/bin/lab.py check plan/lab/<slug>` (diffing against the leg's start) exits 0 on the best-so-far. Write `plan/lab/<slug>/<date>-leg.md`:
+Run `python3 $SKILL/bin/lab.py replay <dir>` and cite its last line in the report: it recomputes every stored keep decision and held-out verdict from the recorded readings, so a decision that no longer follows from its inputs shows as a MISMATCH.
+
+Tear down. Stop or delete every outside resource this leg created (cloud instances, endpoints, volumes, tunnels, scheduled jobs, fork and child worktrees) unless the contract keeps it; never touch one the leg found running. Secrets and anything published are listed, not deleted. Then audit the trail: every kept experiment maps to a commit, every number to a harness output, every revert is in the story, and `python3 $SKILL/bin/lab.py check plan/lab/<slug>` (diffing against the leg's start) exits 0 on the best-so-far. Write `plan/lab/<slug>/<date>-leg.md`:
 
 ```
 Lab ran <slug> — leg <n> of <odometer>, <duration>, branch lab/<slug>, depth <d>.

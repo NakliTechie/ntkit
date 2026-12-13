@@ -64,6 +64,14 @@ Subcommands and exit codes (0 ok; 1 refused or violated; 2 usage; 3 budget; 4 RE
                              outcome yet, a repeated ID, a child or fork, a --no-judge campaign, a sealed judge);
                              exit 5 PARKED when got differs from expect. --done seals the judge: exit 5 PARKED when
                              any case mismatched; refused under 3 cases or when keep, revert or fail is never got
+        [--holdout]          the contract names held-out cases the loop never reads (lock them); GOAL-MET then
+                             needs a confirmed `holdout` for the leg
+  holdout <dir> --base v.. --cand v.. --noise X
+                             once per leg: readings of the start commit and the best-so-far on the held-out cases;
+                             CONFIRMED (exit 0) when sign*(mean(cand) - mean(base)) > noise, else exit 4. A second
+                             call in the same leg is refused. `end <dir> GOAL-MET` is refused without a confirmed one
+  replay <dir>               recompute every stored keep decision (`keep` stores its inputs) and held-out verdict, with
+                             no model call; exit 1 on any mismatch. Decisions from before this version have no inputs
   check <dir> [--base REF]   seal intact; locked files unchanged and none added; contract.md unchanged; every
                              change since --base (default: the leg's start) inside the fence of every ancestor
   noise <v> <v> <v>..        spread (max - min) and mean of re-measures of the unchanged baseline
@@ -283,10 +291,12 @@ def cmd_init(a):
          "start": git("rev-parse", "HEAD"), "contract_sha": contract_sha(a.dir),
          "higher_is_better": not a.lower_is_better,
          "surprise_threshold": a.surprise, "ideas": {},
-         "no_judge": a.no_judge, "judged": False, "judge": []}
+         "no_judge": a.no_judge, "judged": False, "judge": [],
+         "holdout_required": a.holdout, "holdouts": {}}
     save(a.dir, s)
     ledger("init", a.dir, experiments=a.experiments)
-    print(f"ok: {len(files)} locked files, fence {a.fence}, {a.experiments} experiments, max depth {a.max_depth}")
+    print(f"ok: {len(files)} locked files, fence {a.fence}, {a.experiments} experiments, max depth {a.max_depth}"
+          + ("; held-out confirmation required for GOAL-MET" if a.holdout else ""))
     return 0
 
 
@@ -459,6 +469,67 @@ def cmd_noise(a):
     print(f"noise {max(a.values) - min(a.values):.6g} mean {mean(a.values):.6g} n {len(a.values)}"); return 0
 
 
+def decide(sign, inp, predicted, thr):
+    """The keep arithmetic, pure: (verdict, lines to print, actual). Verdict is KEEP or REVERT; REFUSED (exit 1,
+    nothing recorded) and USAGE (exit 2) carry only their message. `replay` calls this on the stored inputs."""
+    lines = []
+    paired = inp.get("paired")
+    if paired:
+        if len(paired) < 10:
+            return "USAGE", ["usage: a paired decision needs at least 10 items"], None
+        pc = inp.get("paired_cand")
+        if not pc or len(pc) != len(paired):
+            return "USAGE", ["usage: a paired decision needs --paired-cand, the candidate's score on each of the same items"], None
+        lo, hi = paired_interval(sign, paired)
+        verdict = "KEEP" if lo > 0 else "REVERT"
+        lines.append(f"{verdict}: paired gain 95% interval [{lo:.6g}, {hi:.6g}] over {len(paired)} items")
+        actual = mean(pc)
+    else:
+        base, cand, noise, control = inp.get("base"), inp.get("cand"), inp.get("noise"), inp.get("control")
+        if not base or not cand or noise is None:
+            return "USAGE", ["usage: keep needs --noise, --base and --cand, or --paired"], None
+        if noise < 0:
+            return "USAGE", ["usage: --noise is a spread and cannot be negative"], None
+        gain = sign * (mean(cand) - mean(base))
+        verdict = "KEEP" if gain > noise else "REVERT"
+        lines.append(f"{verdict}: gain {gain:.6g} against noise {noise:.6g}")
+        if verdict == "KEEP" and control:
+            over = sign * (mean(cand) - mean(control))
+            if over > noise:
+                lines.append(f"control: beats the simple-fix control by {over:.6g} against noise {noise:.6g}")
+            else:
+                verdict = "REVERT"
+                lines.append(f"REVERT: the simple-fix control reaches it (candidate leads the control by {over:.6g}, noise {noise:.6g})")
+        actual = mean(cand)
+    if verdict == "KEEP" and abs(actual - predicted) > thr:
+        # a HIGH-surprise win counts only when fresh runs, alternated with best-so-far, reproduce it
+        if paired:
+            cp = inp.get("confirm_paired")
+            if not cp:
+                return "REFUSED", lines + ["refused: a HIGH-surprise win needs --confirm-paired, per-item gains from fresh runs; nothing recorded"], None
+            if len(cp) < 10:
+                return "USAGE", lines + ["usage: --confirm-paired needs at least 10 items"], None
+            lo, hi = paired_interval(sign, cp)
+            held, what = lo > 0, f"paired 95% interval [{lo:.6g}, {hi:.6g}] over {len(cp)} items"
+        else:
+            cf, cb = inp.get("confirm"), inp.get("confirm_base")
+            if not cf or not cb:
+                return "REFUSED", lines + ["refused: a HIGH-surprise win needs --confirm-base and --confirm, fresh readings of best-so-far and the "
+                                           "candidate taken alternately; nothing recorded"], None
+            if len(cf) < 3 or len(cb) < 3:
+                return "USAGE", lines + ["usage: --confirm-base and --confirm need at least 3 readings each"], None
+            if abs(len(cf) - len(cb)) > 1:
+                return "USAGE", lines + ["usage: --confirm-base and --confirm are taken alternately, so their counts differ by at most 1"], None
+            gain = sign * (mean(cf) - mean(cb))
+            held, what = gain > inp["noise"], f"{gain:.6g} against noise {inp['noise']:.6g}"
+        if held:
+            lines.append(f"confirm: the HIGH-surprise gain held on fresh runs ({what})")
+        else:
+            verdict = "REVERT"
+            lines.append(f"REVERT: the HIGH-surprise gain did not hold on fresh runs ({what})")
+    return verdict, lines, actual
+
+
 def cmd_keep(a):
     s = load(a.dir)
     sign = 1 if s["higher_is_better"] else -1
@@ -490,55 +561,16 @@ def cmd_keep(a):
     elif a.gate != "pass":
         print("REVERT: the gate failed for this commit, so its metric does not count")
         record(a.dir, s, a.id, row, "fail", None); return 4
-    if a.paired:
-        if len(a.paired) < 10:
-            print("usage: a paired decision needs at least 10 items"); return 2
-        if not a.paired_cand or len(a.paired_cand) != len(a.paired):
-            print("usage: a paired decision needs --paired-cand, the candidate's score on each of the same items"); return 2
-        lo, hi = paired_interval(sign, a.paired)
-        verdict = "KEEP" if lo > 0 else "REVERT"
-        print(f"{verdict}: paired gain 95% interval [{lo:.6g}, {hi:.6g}] over {len(a.paired)} items")
-        actual = mean(a.paired_cand)
-    else:
-        if not a.base or not a.cand or a.noise is None:
-            print("usage: keep needs --noise, --base and --cand, or --paired"); return 2
-        if a.noise < 0:
-            print("usage: --noise is a spread and cannot be negative"); return 2
-        gain = sign * (mean(a.cand) - mean(a.base))
-        verdict = "KEEP" if gain > a.noise else "REVERT"
-        print(f"{verdict}: gain {gain:.6g} against noise {a.noise:.6g}")
-        if verdict == "KEEP" and a.control:
-            over = sign * (mean(a.cand) - mean(a.control))
-            if over > a.noise:
-                print(f"control: beats the simple-fix control by {over:.6g} against noise {a.noise:.6g}")
-            else:
-                verdict = "REVERT"
-                print(f"REVERT: the simple-fix control reaches it (candidate leads the control by {over:.6g}, noise {a.noise:.6g})")
-        actual = mean(a.cand)
-    if verdict == "KEEP" and abs(actual - row["predicted"]) > threshold(s, row["predicted"]):
-        # a HIGH-surprise win counts only when fresh runs, alternated with best-so-far, reproduce it
-        if a.paired:
-            if not a.confirm_paired:
-                print("refused: a HIGH-surprise win needs --confirm-paired, per-item gains from fresh runs; nothing recorded"); return 1
-            if len(a.confirm_paired) < 10:
-                print("usage: --confirm-paired needs at least 10 items"); return 2
-            lo, hi = paired_interval(sign, a.confirm_paired)
-            held, what = lo > 0, f"paired 95% interval [{lo:.6g}, {hi:.6g}] over {len(a.confirm_paired)} items"
-        else:
-            if not a.confirm or not a.confirm_base:
-                print("refused: a HIGH-surprise win needs --confirm-base and --confirm, fresh readings of best-so-far and the "
-                      "candidate taken alternately; nothing recorded"); return 1
-            if len(a.confirm) < 3 or len(a.confirm_base) < 3:
-                print("usage: --confirm-base and --confirm need at least 3 readings each"); return 2
-            if abs(len(a.confirm) - len(a.confirm_base)) > 1:
-                print("usage: --confirm-base and --confirm are taken alternately, so their counts differ by at most 1"); return 2
-            gain = sign * (mean(a.confirm) - mean(a.confirm_base))
-            held, what = gain > a.noise, f"{gain:.6g} against noise {a.noise:.6g}"
-        if held:
-            print(f"confirm: the HIGH-surprise gain held on fresh runs ({what})")
-        else:
-            verdict = "REVERT"
-            print(f"REVERT: the HIGH-surprise gain did not hold on fresh runs ({what})")
+    inp = {k: getattr(a, k) for k in ("noise", "base", "cand", "control", "paired", "paired_cand",
+                                      "confirm", "confirm_base", "confirm_paired")}
+    verdict, lines, actual = decide(sign, inp, row["predicted"], threshold(s, row["predicted"]))
+    for ln in lines:
+        print(ln)
+    if verdict == "USAGE":
+        return 2
+    if verdict == "REFUSED":
+        return 1
+    row["decision"] = {k: v for k, v in inp.items() if v is not None}
     record(a.dir, s, a.id, row, verdict.lower(), actual)
     return 0 if verdict == "KEEP" else 4
 
@@ -621,6 +653,12 @@ def cmd_end(a):
     s = load(a.dir)
     if a.state not in ENDS:
         print("usage: STATE is one of " + " ".join(ENDS)); return 2
+    if a.state == "GOAL-MET" and s.get("holdout_required"):
+        h = (s.get("holdouts") or {}).get(str(s["legs"]))
+        if h is None:
+            print("refused: this campaign requires held-out confirmation; run `lab.py holdout` once for this leg before GOAL-MET"); return 1
+        if not h["confirmed"]:
+            print("refused: the held-out check did not confirm the gain, so the leg cannot end GOAL-MET; end it BUDGET, STAGNANT or PARKED"); return 1
     s["ended"] = a.state
     save(a.dir, s)
     ledger("end", a.dir, state=a.state, leg=s["legs"])
@@ -647,6 +685,57 @@ def cmd_leg(a):
     save(a.dir, s)
     ledger("leg", a.dir, leg=s["legs"], experiments=a.experiments)
     print(f"ok: lockbox intact; leg {s['legs']} of {s['max_legs']} with {a.experiments} experiments"); return 0
+
+
+def cmd_holdout(a):
+    """Score the best-so-far against the start commit on the held-out cases, once per leg."""
+    s = load(a.dir)
+    if s["kind"] != "campaign":
+        print(f"refused: only a top-level campaign is confirmed on held-out cases, not a {s['kind']}"); return 1
+    if not s.get("holdout_required"):
+        print("refused: this campaign was initialised without --holdout"); return 1
+    leg = str(s["legs"])
+    if leg in s.setdefault("holdouts", {}):
+        print(f"refused: leg {leg} already scored its held-out cases; a second look would turn them into search cases"); return 1
+    vals = a.base + a.cand + [a.noise]
+    if not all(math.isfinite(x) for x in vals) or a.noise < 0:
+        print("refused: readings must be finite and --noise cannot be negative"); return 1
+    sign = 1 if s["higher_is_better"] else -1
+    gain = sign * (mean(a.cand) - mean(a.base))
+    confirmed = gain > a.noise
+    s["holdouts"][leg] = {"base": a.base, "cand": a.cand, "noise": a.noise, "gain": gain, "confirmed": confirmed}
+    save(a.dir, s)
+    ledger("holdout", a.dir, leg=s["legs"], gain=gain, confirmed=confirmed)
+    print(f"{'CONFIRMED' if confirmed else 'NOT CONFIRMED'}: held-out gain {gain:.6g} against noise {a.noise:.6g} (leg {leg}, scored once)")
+    return 0 if confirmed else 4
+
+
+def cmd_replay(a):
+    """Recompute every recorded keep decision and held-out verdict from the stored inputs; no model call."""
+    root = Path(a.dir)
+    todo, checked, bad = [(a.dir, load(a.dir))], 0, []
+    while todo:
+        d, st = todo.pop(0)
+        sign = 1 if st["higher_is_better"] else -1
+        for eid, row in (st.get("ideas") or {}).items():
+            dec = row.get("decision")
+            if dec is None or row.get("judge"):
+                continue
+            checked += 1
+            verdict, _, actual = decide(sign, dec, row["predicted"], threshold(st, row["predicted"]))
+            if verdict.lower() != row.get("outcome") or (actual is not None and abs(actual - row.get("actual", math.nan)) > 1e-9):
+                bad.append(f"{d}/{eid}: recorded {row.get('outcome')}, recomputed {verdict}")
+        for leg, h in (st.get("holdouts") or {}).items():
+            checked += 1
+            ok = sign * (mean(h["cand"]) - mean(h["base"])) > h["noise"]
+            if ok != h["confirmed"]:
+                bad.append(f"{d}/holdout leg {leg}: recorded {h['confirmed']}, recomputed {ok}")
+        todo += [(c, load(c)) for c in st.get("children", [])]
+    for b in bad:
+        print("MISMATCH " + b)
+    print(f"{checked} decision(s) recomputed; the recorded rule reproduces the record: {'no' if bad else 'yes'}"
+          + ("" if checked else " (nothing stored to replay; decisions made before this version carry no inputs)"))
+    return 1 if bad else 0
 
 
 def cmd_summary(a):
@@ -702,6 +791,10 @@ def main(argv=None):
     i.add_argument("--max-legs", type=int, default=5)
     i.add_argument("--lower-is-better", action="store_true")
     i.add_argument("--surprise", type=float); i.add_argument("--no-judge", action="store_true")
+    i.add_argument("--holdout", action="store_true")
+    ho = sub.add_parser("holdout"); ho.add_argument("dir"); ho.add_argument("--base", type=float, nargs="+", required=True)
+    ho.add_argument("--cand", type=float, nargs="+", required=True); ho.add_argument("--noise", type=float, required=True)
+    rp = sub.add_parser("replay"); rp.add_argument("dir")
     c = sub.add_parser("check"); c.add_argument("dir"); c.add_argument("--base")
     n = sub.add_parser("noise"); n.add_argument("values", type=float, nargs="+")
     k = sub.add_parser("keep"); k.add_argument("dir"); k.add_argument("--noise", type=float)
@@ -735,7 +828,8 @@ def main(argv=None):
         return carve(a, a.cmd)
     return {"init": cmd_init, "check": cmd_check, "noise": cmd_noise, "keep": cmd_keep, "baseline": cmd_baseline, "spend": cmd_spend,
             "forks": cmd_forks, "end": cmd_end, "leg": cmd_leg, "predict": cmd_predict,
-            "record": cmd_record, "summary": cmd_summary, "judge": cmd_judge}[a.cmd](a)
+            "record": cmd_record, "summary": cmd_summary, "judge": cmd_judge,
+            "holdout": cmd_holdout, "replay": cmd_replay}[a.cmd](a)
 
 
 if __name__ == "__main__":

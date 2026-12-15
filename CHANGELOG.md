@@ -2,8 +2,14 @@
 
 ## [Unreleased]
 
+## [2.12.0] — 2026-12-16
+
+Adds `/supervise-nt` (24th skill), `/fleet-nt` (25th skill), the optional `hooks/claim-guard.py` Stop hook, `[at:]` plancheck pointers, `plan/failures.md` at windup, `/lab-nt` held-out confirmation and decision replay, `/ux-review-nt` generated-interface smells, and ATTEST Issue 0.4 and 0.5.
+
 ### Added
 
+- `/lab-nt`: held-out confirmation per leg and decision replay (`lab.py init --holdout`, `holdout`, `replay`). `holdout` runs once per leg and `GOAL-MET` refuses without a confirmed score; `keep` records its inputs and `replay` recomputes every stored keep decision and held-out verdict.
+- `/supervise-nt`: `--heartbeat` and `--max-stale` stall detection (exit 4).
 - `/ux-review-nt` checks for generated-interface smells (`references/ui-smells.md`): leaked build words in copy, hints that repeat their button, status badges that never change, and decoration that carries no state. A smell counts as a finding only with a screen and a cost to the newcomer; the rest are unranked style notes; at most five findings. Ideas from a public gist, credited in `CREDITS.md`. Not yet run on a real project.
 - `hooks/claim-guard.py`, an optional Claude Code Stop hook that enforces SUBSTANCE item 20: it reads the transcript and exits 2 when the final reply says "done", "fixed", "passing" or "works" and no test, build or lint command ran after the turn's last edit. "Not yet verified" and similar negations do not count as claims, and the hook never blocks twice in a row. A check that returned an error does not count, and edits to `.md` and `.txt` files are ignored. `tests/claim-guard.test.sh` covers eleven cases; its first run caught the negation bug. `install.sh` does not install the hook; the README names its path.
 - `/fleet-nt`, the 25th skill: run `/autopilot-nt` in several repositories at once and supervise the runs. Triage classifies each repo with an open batch as runnable or excluded (on hold, owner decision, exclusive hardware, money, needs a person, already active today, dirty checkout, unclear) with a `path:line` reason, and notes whether a push to the default branch deploys. One constraint brief is written before the first launch, because messages reach busy sessions late: no exclusive resources, no spend, no deploy, release or tag, no outward messages, a time budget, hold instead of merge where a push deploys, one shape for Needs-you lines, and act only on `approved:` messages. Broadcasts append to the brief; questions are harvested from each run's record and asked at most 4 at a time with a default; `away` mode takes only reversible defaults and logs each call; a digest is rewritten every 20 minutes. Children register through `/supervise-nt`. Children are driven through four session-host operations (start, send, read, stop): the local host is the agent app's parallel sessions or headless CLI runs, and Continuum is an optional host that places children on other machines over SSH. An optional `machines.md` tags each machine (`gpu`, `mem`), so a GPU batch runs on a tagged machine, one GPU child per machine, instead of being excluded. Eval case `fleet-nt-triage-only`.
@@ -18,6 +24,11 @@
 - `/autopilot-nt` names tags and releases in its stop-lines: no `git tag`, no `git push --tags`, no version tag pushed with a branch, no GitHub release. A fleet child had pushed a version tag unasked when the list named only "release". A `/fleet-nt` brief in the invocation answers Phase 0.
 - `ATTEST.md` Issue 0.5: section 0.3 gains three rules (a list of findings holds at most five bullets; caveats and open questions go in their own paragraph after the findings; no sentence starts with "This" or "These" without a noun) and the self-check gains two items. The ideas come from a public scientific-writing review skill (credited in `CREDITS.md`). A blind test of ten reports per condition with judges from two model families preferred the revised rules in 15 of 20 comparisons; a first version that also fixed the order of a report's parts lost 18 of 20 and was dropped. One writer model, one run, one report genre. `attest-100-spec-001.md` gains the Issue 0.5 change-log entry.
 - `ATTEST.md` Issue 0.4: new section 4.4, "Staged sentences", lists ten sentence shapes that use plain words and still read as machine-written (a denial followed by a reveal, an unexplained claim of importance, a statistic as the actor, a withheld name, a teaser heading, a closing line written to be quoted, a knocked-down view nobody stated, verbless fragments, a dressed metaphor, a coined label first), each with a rewrite and three tests to find them. Section 0.3 gains "no staging" and "full sentences"; section 5 gains rule 10; section 6 gains anti-example 4; the self-check gains two items. `attest-100-spec-001.md` gains rule 3.18 and the change-log entry.
+- `/package-nt`: drafts (`references/drafts.md`) and launch-video on-screen copy (`references/launch-video.md`) require full plain sentences and avoid ATTEST §4.4 staged shapes, keeping the vendored brag `tones.md` unedited.
+
+### Fixed
+
+- `/supervise-nt`: hints print `NT_SUPERVISE_CMD` when set, so wrappers that use a custom `NT_SUPERVISE_HOME` point at themselves instead of the raw script.
 
 ## [2.11.1] — 2026-11-10
 

@@ -18,6 +18,9 @@ Also record: the **gates** (commands that must pass on the same commit before it
   before anyone can diagnose it.
 - Any discrete choice a gate compares (a greedy token, an expert route, a top-k set, a threshold crossing) needs a
   near-tie rule. Without one, two correct implementations disagree at a tie and the gate fails on noise.
+- When a gate or harness trims long build or test logs to a fixed byte budget (for example 4,096 bytes), score candidate
+  truncation heuristics offline against a small synthetic clue-retention suite (real failure logs paired with the error
+  lines an agent needs to diagnose each failure) rather than guessing head/tail splits.
 
 The **leg clock** counts active loop time. Time paused for the owner, or for a device another session holds, does
 not count; the leg report states both.

@@ -33,6 +33,8 @@ Branch, ahead/behind vs upstream, and the count of uncommitted files (`git statu
 
 Then run `sh $SKILL/../windup-nt/bin/branches.sh` when it exists. It changes nothing and reads refs as of the last fetch. Count its `merged` lines, and keep its `hold` and `unmerged` lines for the brief.
 
+When `plan/` exists, run `python3 $SKILL/bin/plan-freshness.py plan/` (read-only). Keep its `Fingerprint:` line for mid-session drift checks, and carry any `Stale Now (>14d)` items into Step 2.5.
+
 Also count generated files:
 
 ```bash
@@ -52,6 +54,7 @@ Name the repo's current state per ntkit's `STATES.md` (kit doctrine, not a file 
 - a parity matrix over ~100 rows, or with rows from another product category, and no owner-approved scope on file — scope by transcription (SUBSTANCE item 12)
 - the keystone is blocked while commits land on later or peripheral chunks, or a decision waits in a doc but not in `pending.md` Open questions — periphery while blocked (item 13); surface the decision first
 - uncommitted changes or new untracked source that no check has run on, beyond about one batch, or local commits not pushed after a passing boundary — unbounded batch (item 11) and unbacked work; name the branch and the count
+- `Now` items in `plan/pending.md` untouched for `>14` days (from `plan-freshness.py`), or contradicted by a recent `history.md` entry — stale priorities; flag the count and oldest 2–3 items so the owner can prune or park them before `pending.md` bloats
 
 ## Step 3: Present the resumption brief
 
@@ -107,6 +110,8 @@ No `workplan.md`, or an empty one, but `pending.md` has items → show the top 3
 ## Verification discipline (applies to the chunk this brief starts)
 
 Hold the chunk to the verification budget: build the whole batch, check it once at its boundary with only the checks that cover it, keep generated test data in one capped temp directory, and take one diagnostic batch per failure testing two to four written hypotheses. No tests or evals between steps; a suite that passed on unchanged code does not run again. State in the brief which checks the chunk owes and when.
+
+**Mid-session `plan/` drift check.** Before a major batch transition in a long session (and again at `/windup-nt`), re-run `python3 $SKILL/bin/plan-freshness.py plan/ --check "<fingerprint>"`. If it exits 1, reload `plan/pending.md` and `plan/history.md` so edits made by sibling sessions or worktrees are picked up instead of overwritten.
 
 ## Step 4: Hand off — `go` or one open-ended question
 

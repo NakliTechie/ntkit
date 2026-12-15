@@ -77,7 +77,7 @@ Rewrite `plan/pending.md` from existing `pending.md` plus the open and deferred 
 - ...
 ```
 
-Existing items by judgment: actionable → `Now`, deferred but not abandoned → `Parked`, unanswered → `Open questions`. Anything genuinely unclear stays in `Now` and is flagged in the Step 7 summary.
+Existing items by judgment: actionable → `Now`, deferred but not abandoned → `Parked`, unanswered → `Open questions`. Before appending newly folded items, check whether any folded decision or log entry paused, superseded, or contradicted an existing `Now` item; tag affected bullets `[paused-by: <date> <reason>]` or `[superseded-by: <date> <reason>]` (and move paused ones to `Parked`) instead of leaving stale priorities looking active. Anything genuinely unclear stays in `Now` and is flagged in the Step 7 summary.
 
 ## Step 4: Refresh workplan.md
 

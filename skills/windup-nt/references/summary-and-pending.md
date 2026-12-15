@@ -36,6 +36,8 @@ Write or update `plan/pending.md`. The canonical structure (shared with `/replan
 ```
 
 Merge rules:
+- **Reload before writing:** re-check `plan/pending.md` and `plan/history.md` against the fingerprint from `/resume-nt` (via `python3 $SKILL/../resume-nt/bin/plan-freshness.py plan/ --check "<fingerprint>"`, or re-read both files directly) so edits made mid-session by sibling sessions or worktrees are merged rather than overwritten.
+- **Check existing `Now` before appending:** scan existing `## Now` items and check whether today's work paused, superseded, or contradicted any of them. Tag affected bullets with `[paused-by: <date> <reason>]` or `[superseded-by: <date> <reason>]` (and move paused items to `## Parked` or drop superseded ones when clearly closed) instead of leaving stale priorities looking active.
 - **File exists with sections:** preserve them. New items go into `Now` by default, `Open questions` if phrased as a question, `Parked` if deferred this session. Remove items finished today. Move a "not now" into `Parked` rather than dropping it; leave already-parked items alone unless they came back into scope today.
 - **File exists, flat (no sections):** keep it flat; add new items and remove finished ones. `/replan-nt` migrates it to sections.
 - **File doesn't exist:** create it with the three sections.

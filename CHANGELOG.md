@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- `skills/resume-nt/bin/plan-freshness.py` and `tests/plan-freshness.test.sh`: read-only `plan/` fingerprint (`sha256` + `mtime` of `pending.md` and `history.md`) for mid-session external-edit drift checks (`--check`), plus a 14-day staleness scan of open `## Now` items in `plan/pending.md`.
+
+### Changed
+
+- `/resume-nt`, `/windup-nt` and `/replan-nt`: record and re-check the `plan/` fingerprint before major batch transitions and before writing at windup so sibling-session edits are reloaded; check existing `## Now` items before appending and tag paused, superseded or contradicted items (`[paused-by: ...]` / `[superseded-by: ...]`); flag `## Now` items untouched for `>14` days at resume.
+- `/lab-nt`: `references/recursion.md` documents unmerged verified-branch handoff for chained generations; `references/contract.md` gate design scores fixed-budget build-log truncation heuristics offline against a clue-retention suite instead of guessing head/tail splits.
+
 ## [2.12.0] — 2026-12-16
 
 Adds `/supervise-nt` (24th skill), `/fleet-nt` (25th skill), the optional `hooks/claim-guard.py` Stop hook, `[at:]` plancheck pointers, `plan/failures.md` at windup, `/lab-nt` held-out confirmation and decision replay, `/ux-review-nt` generated-interface smells, and ATTEST Issue 0.4 and 0.5.

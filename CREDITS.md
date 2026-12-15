@@ -44,3 +44,5 @@ Apache-2.0 notice: portions of `skills/forward-pass-nt/` and `skills/harden-nt/`
 | AREX-2 (BAAI, arXiv:2609.38288) | `lab-nt` leg diagnosis and round handoff |
 | Mainplane; REMORY (arXiv:2610.11287) | `windup-nt` and `resume-nt` "Pick up here" block |
 | birep, "LLM UI Smells" (public gist, no licence stated; ideas restated, no text copied) | `ux-review-nt`: generated-interface smells |
+| `@TheMarshmalon`, "Why Your AI Agent Degrades The Longer You Use It" (Dec 2026) | `resume-nt`, `windup-nt`, `replan-nt`: mid-session `plan/` drift check, explicit pause/supersede/contradict check, 14-day `Now` staleness nudge |
+| `justrach/firelang` (ideas only, no licence stated, no code copied) | `lab-nt`: unmerged branch handoff between generations (`recursion.md`); offline clue-retention scoring for fixed-budget build-log truncation (`contract.md`) |

@@ -4,6 +4,7 @@
 
 ### Added
 
+- `/package-nt`: a legal-risk screen in the readiness gate, also run alone with `/package-nt legal` (`references/legal.md`): children's data (COPPA), third-party fonts (GDPR), session replay (CIPA), marketing mail (CAN-SPAM), renewing subscriptions (California), AI transparency (EU AI Act, Article 50), India's DPDP Act, and the DMCA agent question. It reports `path:line` and the change to make; it is a screen, not legal advice.
 - `skills/resume-nt/bin/plan-freshness.py` and `tests/plan-freshness.test.sh`: read-only `plan/` fingerprint (`sha256` + `mtime` of `pending.md` and `history.md`) for mid-session external-edit drift checks (`--check`), plus a 14-day staleness scan of open `## Now` items in `plan/pending.md`.
 
 ### Changed

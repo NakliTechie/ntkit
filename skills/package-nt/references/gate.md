@@ -8,6 +8,8 @@
 
 **Deep audit.** Review the diff for security issues with the host’s security reviewer, or follow `$SKILL/../forward-pass-nt/references/diff-review.md`. Then run `/forward-pass-nt` on the whole project. Critical / High findings → blockers; Medium / Low → nice-to-haves.
 
+**Legal launch risks.** Follow [`legal.md`](legal.md): children's data, third-party fonts, session replay, marketing mail, subscriptions, AI transparency, India's DPDP Act, and the DMCA agent question. A found risk that applies → blocker; open questions → listed.
+
 **Launch essentials.**
 - **README** — use the project’s README guidelines when available. Otherwise, the required sections are a header sentence, constraints, up to four claim badges, one hero, Install before Why, product sections, commands, verification, license, and documentation pointers. A missing required section or a README over 120 lines → blocker; name the section. Missing comparisons with alternatives never block.
 - **Social card on both surfaces the project has.**

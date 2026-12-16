@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [2.13.0] — 2026-12-16
+
+Adds a legal launch-risk screen to `/package-nt`, `plan/` freshness checks across `/resume-nt`, `/windup-nt` and `/replan-nt`, and two `/lab-nt` patterns.
+
 ### Added
 
 - `/package-nt`: a legal-risk screen in the readiness gate, also run alone with `/package-nt legal` (`references/legal.md`): children's data (COPPA), third-party fonts (GDPR), session replay (CIPA), marketing mail (CAN-SPAM), renewing subscriptions (California), AI transparency (EU AI Act, Article 50), India's DPDP Act, and the DMCA agent question. It reports `path:line` and the change to make; it is a screen, not legal advice.

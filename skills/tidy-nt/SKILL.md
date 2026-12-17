@@ -1,17 +1,19 @@
 ---
 name: tidy-nt
-description: "Mid-session: clear what this session created (files, temp dirs, servers); lists first, deletes by name."
-allowed-tools: Bash Glob Read Write
+description: "Delete what this session created, by name; `project` proposes a project-wide artifact sweep."
+allowed-tools: Bash Glob Grep Read Write
 metadata:
-  argument-hint: "[list | log <path> <purpose>]"
+  argument-hint: "[list | log <path> <purpose> | project [path | apply <id>]]"
   entry: "any state; run mid-session, after a long run, or before /windup-nt"
-  exit: "this session's disposable artifacts deleted by name and reported with size and file count; free space reported"
-  writes: "the session ledger only; deletes only items this session created"
+  exit: "this session's disposable artifacts deleted by name and reported with size and file count; free space reported. project: a ranked plan/reclaim-<date>.md written; nothing moved without a per-item apply"
+  writes: "the session ledger only; deletes only items this session created. project: plan/reclaim-<date>.md; moves to the Trash only on an explicit apply <id>, logged with bytes moved"
 ---
 
 Clear out what **this session** made. It never touches another project's files, a running app's profile, or a shared cache that predates the session.
 
 Input: empty → inventory, delete the disposable items, report. It does not wait for confirmation. `list` → inventory and propose only, delete nothing. `log <path> <purpose>` → append one ledger line and stop.
+
+**Project mode — `/tidy-nt project`.** A project-wide sweep for orphaned model checkpoints, stale downloads and dead artifacts that `.gitignore` hides from git but not from disk, whoever made them. It is **read-only**: it ranks candidates and writes `plan/reclaim-<date>.md`, and moves nothing without a per-item `/tidy-nt project apply <id>`, then only to the Trash. Read `references/project.md` and follow it instead of the steps below.
 
 ## The ledger
 

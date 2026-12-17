@@ -4,7 +4,7 @@ Write `plan/<date>-summary.md` from:
 - this session's conversation;
 - `git log --since=midnight --oneline --all`;
 - `git status` and `git diff` for uncommitted work;
-- today's `plan/soc.md` entries: fold the load-bearing ones into the sections below, but leave the file in place; `/replan-nt` owns its triage and archival.
+- today's entries in a legacy `plan/soc.md`, if one exists: fold the load-bearing ones into the sections below, but leave the file in place; `/replan-nt` owns its triage and archival.
 
 Sections, in this order:
 - **Shipped** — what landed (PRs, commits, deploys), each with its commit SHA

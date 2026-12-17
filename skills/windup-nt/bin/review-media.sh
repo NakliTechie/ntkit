@@ -1,6 +1,6 @@
 #!/bin/sh
 # List the media that review runs left in plan/ for /windup-nt's media sweep. Changes nothing.
-# A review (/ux-review-nt, /walkthrough-nt) keeps its recordings and screenshots in
+# A review (/review-nt ux, /review-nt walk) keeps its recordings and screenshots in
 # plan/<report>-run/ while its findings are open; the report, beat logs and JSON are the record.
 # Prints one tab-separated line per run directory that still holds media, oldest name first:
 #   <class> <dir> <files> <KB> <detail>

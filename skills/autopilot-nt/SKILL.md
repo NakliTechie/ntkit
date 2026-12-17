@@ -1,23 +1,25 @@
 ---
 name: autopilot-nt
-description: "Work a fix-workplan or goal unattended in a worktree; merges and pushes on green."
+description: "Work a fix-workplan or goal unattended, one repo or many; merges, pushes on green."
 allowed-tools: Bash Glob Grep Read Edit Write Agent
 metadata:
-  argument-hint: "[goal, report, or batch, e.g. \"finish the auth refactor\" | forward-pass | B]"
+  argument-hint: "[goal, report, or batch, e.g. \"finish the auth refactor\" | forward-pass | B] | fleet [projects folder] [triage | go | away] [until=HH:MM]"
   entry: "briefed or building with an open report/workplan or explicit goal; clean base branch — never launched from blocked at the same wall"
-  exit: "run MERGED (gate green) or HELD (gate red) with a report written; never a silent end"
-  writes: "its own worktree; plan/<date>-autopilot.md (its record: goal, own queue, progress log, report, Impact); status flips on existing items in the source report or plan/workplan.md"
+  exit: "run MERGED (gate green) or HELD (gate red) with a report written; never a silent end. Fleet: triage prints its table and writes nothing; go/away retires every child and ends the digest with a Closed section"
+  writes: "its own worktree; plan/<date>-autopilot.md (its record: goal, own queue, progress log, report, Impact); status flips on existing items in the source report or plan/workplan.md. Fleet: only $NT_FLEET_HOME/<date>/ outside every repo, never a child's plan/ or worktree"
 ---
 
-`/autopilot-nt` takes a batched fix-workplan (from `/forward-pass-nt`, `/ux-review-nt`, or `plan/workplan.md`) or a prose goal and works it: fix → verify → commit → check off → log, until the queue is done or it hits a wall.
+`/autopilot-nt` takes a batched fix-workplan (from `/review-nt code`, `/review-nt ux`, or `plan/workplan.md`) or a prose goal and works it: fix → verify → commit → check off → log, until the queue is done or it hits a wall.
 
 `$SKILL` is the directory containing this skill's loaded `SKILL.md`; sibling kit skills sit beside it (`$SKILL/../<skill>/`).
 
 Optional input: a **goal** in prose (`"finish the auth refactor and get tests green"`), a **report name** to scope which audit's batch to run (`forward-pass`, `ux-review`), or a **batch letter** (`B`). Default: the keystone/top batch of the most recent report in `plan/`, else the top chunk of `plan/workplan.md`.
 
-Not in a git repo → ask which project; this command commits and may run unattended.
+**Fleet mode — `/autopilot-nt fleet`.** Runs this command in several repositories at once and supervises the children. The orchestrator never edits, merges, pushes, tags or deploys anything itself, and it defaults to `triage`, which writes nothing. Read `references/fleet.md` and follow it instead of the phases below.
 
-**Refuses cleanly, never invents a plan.** No report with open `[ ]` items, no open workplan chunk, and no goal in the invocation → stop and say so: "Nothing to execute — run `/forward-pass-nt` or `/ux-review-nt` first, point me at `plan/workplan.md`, or give me a goal." Finding work is an audit command's job.
+Not in a git repo (outside fleet mode) → ask which project; this command commits and may run unattended.
+
+**Refuses cleanly, never invents a plan.** No report with open `[ ]` items, no open workplan chunk, and no goal in the invocation → stop and say so: "Nothing to execute — run `/review-nt code` or `/review-nt ux` first, point me at `plan/workplan.md`, or give me a goal." Finding work is an audit command's job.
 
 ## The run
 
@@ -25,7 +27,7 @@ On entering a phase, read its Detail file first, then act. Do not read ahead. Ph
 
 | Phase | Outcome | Detail |
 |---|---|---|
-| 0 Launch contract | Goal spec (done-when · because · never-degrade), stop-lines, default-decision policy, budget (default: the scoped batch or 6 hours), worktree, checker model — stated back as a veto window, then go. No user present → safest reading: top batch only, nothing destructive, default budget. A `/fleet-nt` brief in the invocation answers Phase 0; obey it and re-read its file at every batch boundary. | `references/launch.md` |
+| 0 Launch contract | Goal spec (done-when · because · never-degrade), stop-lines, default-decision policy, budget (default: the scoped batch or 6 hours), worktree, checker model — stated back as a veto window, then go. No user present → safest reading: top batch only, nothing destructive, default budget. A `/autopilot-nt fleet` brief in the invocation answers Phase 0; obey it and re-read its file at every batch boundary. | `references/launch.md` |
 | 0.5 Worktree | `.worktrees/autopilot-<date>` on branch `autopilot/<date>`, names fixed once and written into the record; `plan/` symlinked from the main checkout; install step rerun. Never on the user's live checkout. | `references/launch.md` |
 | 1 Order | An ordered queue: keystone first, unblockers front-loaded, stop-line candidates last. A prose goal is recorded verbatim and queued **in this run's own record**, never written into the shared workplan. | below |
 | 2 Loop | Per item: understand · do (a bug gets the smallest fix; a Stray or refactor item gets its end state, with no-caller paths deleted) · verify with fresh eyes · commit by path · log `[x]` with an evidence row. Status flips only — never add, drop, re-rank, or re-word an item in a shared derived file. No pause between items or batches. Push the run branch (never main) after each passing batch boundary. Fold at batch boundaries; discard only what a file re-read recovers. | `references/loop.md` |

@@ -9,7 +9,7 @@ metadata:
   writes: "plan/history.md, plan/assumptions.md (when the decision is a rule)"
 ---
 
-Record a decision in the current project's `plan/history.md`. Everything that isn't a decision (ideas, observations, deferrals) goes to `/soc-nt` instead.
+Record a decision in the current project's `plan/history.md`. Everything that isn't a decision (ideas, observations, deferrals) stays in the session's own notes and its day summary instead.
 
 1. **Text** — the invocation text verbatim; if empty, ask *"What did you decide?"* and use the reply.
 2. **Locate** — not in a git repo → ask which project. create or check `plan/` per [MEMORY.md §0](https://github.com/NakliTechie/ntkit/blob/main/MEMORY.md#0-where-plan-lives): a broken `plan` symlink is a stop; if missing, create it in `$NT_PLAN_STORE` and symlink it in when that is set, else `mkdir plan`; then `git check-ignore -q plan`, else add `/plan` (no trailing slash) to `.gitignore`. If `plan/history.md` is missing, create it with `# History`, `## Decisions`, `## Log`, `## Dead ends`.

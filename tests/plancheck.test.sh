@@ -1,8 +1,8 @@
 #!/bin/sh
 # plancheck against small plan/ folders: clean, orphan, ghost, a quoted tag that matches,
-# a quoted tag that does not (misquote), a soc quote, standing.md read as derived, wrapped
+# a quoted tag that does not (misquote), a soc quote, wrapped
 # tags, --since on items, partial ghosts, plan/research/ records and _archive/ copies.
-# No model calls. Contract: MEMORY.md §4, §5, §7.
+# No model calls. Contract: MEMORY.md §4, §5.
 set -eu
 command -v python3 >/dev/null || { echo "python3 not found"; exit 77; }
 PC=$(cd "$(dirname "$0")/.." && pwd)/skills/replan-nt/bin/plancheck.py
@@ -92,19 +92,6 @@ expect "quoted tag naming no record is an orphan" 1 "1 orphan(s)" "$o"
 g="$work/ghost"; base "$g"
 printf '# Pending\n## Now\n- Something else  [from: hand]\n' >"$g/plan/pending.md"
 expect "uncited add impact is a ghost" 1 "1 ghost(s)" "$g"
-
-# 6. standing.md is a derived file: its items are checked like pending.md's.
-t="$work/standing"; base "$t"
-printf '# Pending\n## Now\n- [ ] Flip the trigram flag on for everyone  [from: 2026-09-10-summary]\n' >"$t/plan/pending.md"
-cat >"$t/plan/standing.md" <<'EOF'
-# Standing questions
-## What is waiting on the owner?
-- The Postgres decision at 10k rows  [from: 2026-09-10-summary "parked until usage passes 10k rows"]
-## What did we ship last?
-- A trigram index  [from: 2026-09-09-summary "trigram"]
-EOF
-expect "standing.md items are provenance-checked" 1 "standing.md:" "$t"
-expect "standing.md orphan is reported" 1 "1 orphan(s)" "$t"
 
 # 7. --json carries the misquote kind.
 expect "json output names misquote" 1 '"kind": "misquote"' "$m" --json
@@ -247,7 +234,7 @@ printf '# Pending\n## Now\n- [ ] A  [from: 2026-09-10-summary] [at: src/db.py:1]
 expect "pointers resolve through a symlinked plan/" 0 "1 pointers" "$pt"
 unset NT_TRANSCRIPTS
 
-# 15. plan/assumptions.md (MEMORY.md §9): a well-formed register is clean and counted; a missing
+# 15. plan/assumptions.md (MEMORY.md §8): a well-formed register is clean and counted; a missing
 # goal, a bad source, a bad status or a repeated id is malformed (exit 1); a provisional entry past
 # 14 days and a live entry with 3 cost lines are due for review (info, exit 0); retired ones are not.
 as="$work/assume"; base "$as"

@@ -31,7 +31,7 @@ git clone https://github.com/NakliTechie/ntkit && cd ntkit
 | Claude Code | `./install.sh --claude "$HOME/.claude/skills"` |
 | OpenCode | `./install.sh "${XDG_CONFIG_HOME:-$HOME/.config}/opencode/skills"` |
 
-For another agent that loads [Agent Skills](https://agentskills.io/specification), pass its skills directory to `./install.sh`. The Claude option adds autocomplete hints. For upgrades, move any differing installed copies aside and rerun the installer.
+For another agent that loads [Agent Skills](https://agentskills.io/specification), pass its skills directory to `./install.sh`. The Claude option adds autocomplete hints. To upgrade, `./install.sh --list <dir>` shows which installed skills are the same, differ or are missing, and `./install.sh --update <dir>` installs the checkout, moving differing copies to a dated `.ntkit-replaced-*` folder. Add `--claude` for Claude Code.
 
 Try a project review that changes no code. Open the project in your agent and ask for this skill. It writes its findings, with file locations and a proposed work plan, to `plan/forward-pass-<date>.md`.
 

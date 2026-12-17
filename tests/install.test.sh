@@ -22,3 +22,21 @@ if "$root/install.sh" "$dest"; then exit 1; fi
 grep -Fxq local-edit "$dest/windup-nt/SKILL.md"
 test ! -e "$dest/autopilot-nt"
 grep -Fxq keep "$dest/other/note"
+# --list reports state and changes nothing; --update moves the differing copy aside and reinstalls.
+mkdir -p "$dest/old-nt"
+list=$("$root/install.sh" --list "$dest")
+printf '%s\n' "$list" | grep -Fxq "$(printf 'differs\twindup-nt')"
+printf '%s\n' "$list" | grep -Fxq "$(printf 'missing\tautopilot-nt')"
+printf '%s\n' "$list" | grep -Fxq "$(printf 'same\tdecide-nt')"
+printf '%s\n' "$list" | grep -Fxq "$(printf 'not-ntkit\told-nt')"
+grep -Fxq local-edit "$dest/windup-nt/SKILL.md"
+test ! -e "$dest/autopilot-nt"
+"$root/install.sh" --update "$dest" >/dev/null
+diff -qr "$root/skills/windup-nt" "$dest/windup-nt"
+diff -qr "$root/skills/autopilot-nt" "$dest/autopilot-nt"
+grep -Fxq local-edit "$dest"/.ntkit-replaced-*/windup-nt/SKILL.md
+test -d "$dest/old-nt"
+grep -Fxq keep "$dest/other/note"
+"$root/install.sh" --claude --update "$tmp/claude" >/dev/null
+if "$root/install.sh" --list; then exit 1; fi
+if "$root/install.sh" --list --update "$dest" 2>/dev/null; then exit 1; fi

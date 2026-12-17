@@ -7,7 +7,7 @@ checks that a quoted tag's words really appear in the record it names, and compa
 `## Impact` declarations in the records against the derived items that cite them.
 It also checks that each `[at: ...]` pointer on an item still resolves: a file and line in
 the repo, a commit, or a session transcript. When `plan/assumptions.md` exists it checks each
-entry's shape and lists the entries due for the owner's review (MEMORY.md §9).
+entry's shape and lists the entries due for the owner's review (MEMORY.md §8).
 
 Contract: MEMORY.md.  Exit 0 clean · 1 divergence · 2 could not run.
 """
@@ -25,7 +25,7 @@ from pathlib import Path
 
 # --- what counts as what (MEMORY.md §1) ------------------------------------
 
-DERIVED_FILES = ("pending.md", "workplan.md", "standing.md")   # standing.md is optional (MEMORY.md §7)
+DERIVED_FILES = ("pending.md", "workplan.md")
 # history.md is hybrid: these sections are derived, `## Log` is a record.
 HISTORY_DERIVED_SECTIONS = ("Decisions", "Dead ends")
 
@@ -66,10 +66,10 @@ FIX = {
     "ghost": "a record declares an `add` impact and no derived item cites it. Add the item with [from: <record>], or change the impact line to `none`.",
     "misquote": "the quoted words are not in the named record. Quote words that appear there, or drop the quote.",
     "dangling": "the [at:] pointer names a file, line or commit that is not in the repo. Point at where the thing is now, or drop the pointer.",
-    "assumption": "an assumptions.md entry lacks a part MEMORY.md \u00a79 requires. Give it `source: SAID|INFERRED <date>`, a `goal:` and a `status:`, and a unique A<n> id.",
+    "assumption": "an assumptions.md entry lacks a part MEMORY.md \u00a78 requires. Give it `source: SAID|INFERRED <date>`, a `goal:` and a `status:`, and a unique A<n> id.",
 }
 
-# plan/assumptions.md (MEMORY.md §9): one entry per rule that constrains design.
+# plan/assumptions.md (MEMORY.md §8): one entry per rule that constrains design.
 ASSUMPTIONS = "assumptions.md"
 ENTRY = re.compile(r"^##\s+(?P<id>A\d+)\b\s*(?:[\u00b7:-]\s*(?P<title>.*))?$")
 FIELD = re.compile(r"^\s*[-*]\s+(?P<key>source|goal|scope|status|cost):\s*(?P<val>.*?)\s*$", re.IGNORECASE)
@@ -418,7 +418,7 @@ def scan_impacts(plan: Plan) -> None:
 
 
 def scan_assumptions(plan: Plan, today: str) -> None:
-    """Shape of every plan/assumptions.md entry, and which ones are due for review (MEMORY.md §9)."""
+    """Shape of every plan/assumptions.md entry, and which ones are due for review (MEMORY.md §8)."""
     path = plan.root / ASSUMPTIONS
     if not path.is_file():
         return

@@ -20,8 +20,7 @@ Look inside `plan/` for:
 - `pending.md` — open items, especially `## Open questions`; also scan `## Parked` so deferred "not now" items resurface
 - `history.md` — the recent `## Decisions`, for context
 - `failures.md` — if it exists, the command shapes earlier sessions saw fail, with the fix when one was found. Before running a command whose tool and command word match a line, use its fix; on a line with `fix: ?`, expect the error and check first
-- `standing.md` — if it exists, the standing questions and their current answers ([MEMORY.md §7](https://github.com/NakliTechie/ntkit/blob/main/MEMORY.md#7-standing-questions)). Print them as they stand; never recompute an answer here
-- `assumptions.md` — if it exists, run `python3 $SKILL/../replan-nt/bin/plancheck.py . --json` and keep its `review` findings (entries due for the owner) and any `assumption` findings ([MEMORY.md §9](https://github.com/NakliTechie/ntkit/blob/main/MEMORY.md#9-assumptions)). Read the `provisional` entries: they are rules an agent inferred and the owner has not confirmed, so this session must not add user-facing steps on them without asking
+- `assumptions.md` — if it exists, run `python3 $SKILL/../replan-nt/bin/plancheck.py . --json` and keep its `review` findings (entries due for the owner) and any `assumption` findings ([MEMORY.md §8](https://github.com/NakliTechie/ntkit/blob/main/MEMORY.md#8-assumptions)). Read the `provisional` entries: they are rules an agent inferred and the owner has not confirmed, so this session must not add user-facing steps on them without asking
 - The most recent `plan/YYYY-MM-DD-summary.md` — the freshest "where we left off"
 - The newest open lab campaign in `plan/lab/*/` (newest leg report has no RETIRED or GOAL-MET end-state) — name it with its `Re-arm` line; a campaign waiting on a human re-arm is a next move
 - The most recent `plan/YYYY-MM-DD[-N]-autopilot.md` (latest date, then highest N) — an unattended run's report (branch · final gate · **Shipped: merged or held** · Landed / Needs you / Assumed). If it is **newer than the newest summary**, read its `Shipped:` line: **HELD** (red gate / conflict) means an unmerged `autopilot/<date>` branch is waiting, and reviewing it outranks the workplan's top chunk; **MERGED** means it already shipped: pull and glance at what landed.
@@ -87,10 +86,6 @@ Lab: <slug> — leg <n> ended <state> · Re-arm: <CONTINUE … | STOP …>
 [if assumptions.md exists:]
 Assumptions: <N> entries · <P> provisional · due for review: <each due entry as `A<n> <title> (<why>)`, or "none">
 
-[if standing.md exists:]
-Standing:
-  <question>: <its answer bullets, one line each, tags dropped>
-
 Next chunk — "<title from top of workplan.md>" (<size estimate>):
   - <item 1>
   - <item 2>
@@ -133,4 +128,4 @@ When a **HELD** autopilot run is on file, ask this instead:
 
 Start executing only after the user picks a direction, and follow their pick, not necessarily the top chunk.
 
-**When the question is about the past** ("when did we decide X"), search the records instead of guessing: `scholia history <terms> --plan .` ranks every entry under `plan/`, `_archive/` included ([MEMORY.md §8](https://github.com/NakliTechie/ntkit/blob/main/MEMORY.md#8-recall-over-the-records)). No scholia → `rg -n <terms> plan/`. For an exact error text, path or number from the last session, search its `Transcript:` file with `rg -n` before answering from the summary.
+**When the question is about the past** ("when did we decide X"), search the records instead of guessing: `scholia history <terms> --plan .` ranks every entry under `plan/`, `_archive/` included ([MEMORY.md §7](https://github.com/NakliTechie/ntkit/blob/main/MEMORY.md#7-recall-over-the-records)). No scholia → `rg -n <terms> plan/`. For an exact error text, path or number from the last session, search its `Transcript:` file with `rg -n` before answering from the summary.

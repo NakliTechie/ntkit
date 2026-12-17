@@ -74,7 +74,9 @@ ASSUMPTIONS = "assumptions.md"
 ENTRY = re.compile(r"^##\s+(?P<id>A\d+)\b\s*(?:[\u00b7:-]\s*(?P<title>.*))?$")
 FIELD = re.compile(r"^\s*[-*]\s+(?P<key>source|goal|scope|status|cost):\s*(?P<val>.*?)\s*$", re.IGNORECASE)
 SOURCE = re.compile(r"^(?P<kind>SAID|INFERRED)\s+(?P<date>\d{4}-\d{2}-\d{2})\b")
-STATUS = re.compile(r"^(?P<state>provisional|confirmed|narrowed|retired)\b(?P<rest>.*)$", re.IGNORECASE)
+STATUS = re.compile(r"^(?:(?P<prov>provisional)|(?P<state>confirmed|retired) (?P<date>\d{4}-\d{2}-\d{2})"
+                    r"|narrowed (?P<ndate>\d{4}-\d{2}-\d{2}) by (?P<by>A\d+))$")
+NO_GOAL = "?"       # an owner rule whose reason is not yet known: valid, and due for review
 REVIEW_DAYS = 14    # a provisional entry older than this goes to the owner
 REVIEW_COSTS = 3    # so does a live entry with this many cost lines
 
@@ -421,15 +423,25 @@ def scan_assumptions(plan: Plan, today: str) -> None:
     if not path.is_file():
         return
     from datetime import date
+
+    def valid(d: str | None) -> bool:
+        try:
+            date.fromisoformat(d or "")
+            return True
+        except ValueError:
+            return False
+
     entries: list[dict] = []
     for i, line in enumerate(path.read_text(errors="replace").splitlines(), 1):
-        m = ENTRY.match(line)
-        if m:
+        if line.startswith("## "):
+            m = ENTRY.match(line)
+            if not m:   # every section of the register is an entry; anything else hides one
+                plan.findings.append(Finding("assumption", f"{ASSUMPTIONS}:{i}",
+                                             f"heading is not `## A<n> \u00b7 <title>`: {line[3:60]}"))
+                entries.append({"id": None})
+                continue
             entries.append({"id": m.group("id"), "line": i, "title": (m.group("title") or "").strip(),
                             "source": None, "goal": None, "status": None, "costs": 0})
-            continue
-        if line.startswith("## "):          # any other section ends the entry above it
-            entries.append({"id": None})
             continue
         f = FIELD.match(line)
         if not f or not entries or entries[-1].get("id") is None:
@@ -438,11 +450,15 @@ def scan_assumptions(plan: Plan, today: str) -> None:
         e = entries[-1]
         if key == "cost":
             e["costs"] += 1
-        elif key in ("source", "goal", "status") and e[key] is None:
-            e[key] = val
+        elif key in ("source", "goal", "status"):
+            if e[key] is not None:
+                e.setdefault("dupes", []).append(key)
+            else:
+                e[key] = val
         scan_pointers(plan, f"{ASSUMPTIONS}:{i}", line)
     entries = [e for e in entries if e.get("id")]
     plan.counts["assumptions"] = len(entries)
+    ids = {e["id"] for e in entries}
     seen: dict[str, int] = {}
     for e in entries:
         where = f"{ASSUMPTIONS}:{e['line']}"
@@ -450,25 +466,38 @@ def scan_assumptions(plan: Plan, today: str) -> None:
         if e["id"] in seen:
             problems.append(f"repeats the id of line {seen[e['id']]}")
         seen.setdefault(e["id"], e["line"])
+        for key in sorted(set(e.get("dupes", []))):
+            problems.append(f"has two {key} lines")
         src = SOURCE.match(e["source"] or "")
         if not src:
             problems.append("source is not `SAID <date> ...` or `INFERRED <date> ...`")
+        elif not valid(src.group("date")):
+            problems.append(f"source date {src.group('date')} is not a calendar date")
         if not (e["goal"] or "").strip():
-            problems.append("no goal")
-        st = STATUS.match(e["status"] or "")
+            problems.append("no goal (write `goal: ?` when the reason is not known yet)")
+        st = STATUS.match((e["status"] or "").strip())
         if not st:
-            problems.append("status is not provisional, confirmed, narrowed or retired")
+            problems.append("status is not `provisional`, `confirmed <date>`, `narrowed <date> by A<n>` or `retired <date>`")
+        else:
+            d = st.group("date") or st.group("ndate")
+            if d and not valid(d):
+                problems.append(f"status date {d} is not a calendar date")
+            if st.group("by") and st.group("by") not in ids:
+                problems.append(f"narrowed by {st.group('by')}, which is not in the register")
+            if st.group("prov") and src and src.group("kind") == "SAID":
+                problems.append("a SAID entry is never provisional")
         if problems:
             plan.findings.append(Finding("assumption", where, f"{e['id']}: " + "; ".join(problems)))
             continue
-        state = st.group("state").lower()
-        if state == "retired":
+        if st.group("state") == "retired":
             continue
         why = []
-        if state == "provisional":
+        if st.group("prov"):
             age = (date.fromisoformat(today) - date.fromisoformat(src.group("date"))).days
             if age > REVIEW_DAYS:
                 why.append(f"provisional for {age} days")
+        if e["goal"].strip() == NO_GOAL:
+            why.append("goal not given")
         if e["costs"] >= REVIEW_COSTS:
             why.append(f"{e['costs']} cost lines")
         if why:
@@ -501,6 +530,13 @@ def main(argv: list[str] | None = None) -> int:
         print(f"plancheck: no plan/ folder at {root}", file=sys.stderr)
         return 2
 
+    if args.today:
+        from datetime import date
+        try:
+            date.fromisoformat(args.today)
+        except ValueError:
+            print(f"plancheck: --today {args.today} is not a date", file=sys.stderr)
+            return 2
     plan = run(root, args.since, repo, args.today)
     hard = [f for f in plan.findings if f.kind in ("orphan", "ghost", "misquote", "dangling", "assumption")]
     due = [f for f in plan.findings if f.kind == "review"]

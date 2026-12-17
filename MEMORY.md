@@ -128,7 +128,7 @@ Declaring the impact is the **recording** agent's job. Applying it is the reconc
 pass's job. They are different acts by different writers, and keeping them apart is
 what makes W4 enforceable.
 
-**Exempt:** `soc.md`. Its contract is *capture, don't process* — asking for an impact
+**Exempt:** `assumptions.md` (§9), whose entries change no derived file, and `soc.md`. Its contract is *capture, don't process* — asking for an impact
 declaration mid-flow would defeat the one thing it is for. `/replan-nt` triages the
 stream instead.
 
@@ -284,29 +284,34 @@ its goal and what it has cost.
 
 - **source** is `SAID <date> "<the owner's words>"` or `INFERRED <date> <from what, where>`. A
   rule the owner chose from options an agent framed is `SAID`, with the option's words.
-- **goal** is the reason the rule exists. **The goal binds, the wording does not:** when obeying
+- **goal** is the reason the rule exists; `goal: ?` when the owner stated the rule without one, which
+  makes the entry due for review until the reason is known. **The goal binds, the wording does not:** when obeying
   the wording would work against the goal, or against a higher goal the owner stated, the agent
   raises it as a decision. It neither complies silently nor overrides silently.
 - **scope** is what the rule was meant to cover. Applying it beyond its scope is a new inferred
   entry, not the old one.
-- **status** is `provisional` (an inferred entry the owner has not confirmed), `confirmed <date>`,
-  `narrowed <date> by A<n>` or `retired <date>`. A `SAID` entry starts confirmed.
+- **status** is exactly `provisional` (an inferred entry the owner has not confirmed),
+  `confirmed <date>`, `narrowed <date> by A<n>` or `retired <date>`. A `SAID` entry is never
+  provisional. Every `##` heading in the file is an entry; notes go in the entry's own lines.
 - **cost** lines name each sign-in, pairing step, code, approval, prompt, extra service or
   workaround the rule forced, dated, with a pointer where there is one.
 
-Who writes what. The file is a record (§1), with two exceptions to W2, both appends or flips:
+Who writes what. The file is a record (§1): entries and cost lines are appended, never reworded.
 
-- **Any agent** appends a new entry, `INFERRED` and `provisional`, whenever it writes a design
-  constraint into a design doc, spec, `AGENTS.md` or code comment that no entry already covers;
-  and appends a `cost:` line whenever a rule forces work or a user-facing step.
+- **An agent working alone** appends a new entry, `INFERRED` and `provisional`, whenever it writes
+  a design constraint into a design doc, spec, `AGENTS.md` or code comment that no entry already
+  covers; and appends a `cost:` line whenever a rule forces work or a user-facing step.
+- **When other sessions may be writing** (W6), and always from a review skill, the agent puts new
+  entries under `## Assumptions` and costs under `## Assumption costs` in its own record, one line
+  each (`- A4 cost: 2026-12-04 <what> [at: ...]`). `/replan-nt` appends them to the register.
 - **Only the owner** moves `status:` (through `/decide-nt` or by hand, W1). Narrowing an entry
   is a new entry with its own scope, and the old one's status names it.
 - A provisional entry may guide work, but a change that adds a step, prompt or sign-in for the
   person on a provisional entry stops and asks the owner first.
 - Other files keep their wording and point at the entry id, so one register serves every reader.
 
-`plancheck` validates the shape and reports entries **due for review**: provisional for more than
-14 days, or live with 3 or more cost lines. `/replan-nt` puts each due entry to the owner as keep,
+`plancheck` validates the shape (exit 1 on a malformed entry) and reports entries **due for
+review**: provisional for more than 14 days, `goal: ?`, or live with 3 or more cost lines. `/replan-nt` puts each due entry to the owner as keep,
 narrow or retire; `/resume-nt` names them in the brief. No `assumptions.md`, no change: the file
 is created by the first entry, and nothing else depends on it.
 

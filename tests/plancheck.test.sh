@@ -293,8 +293,8 @@ cat >>"$as/plan/assumptions.md" <<'EOF'
 - status: confirmed
 EOF
 expect "a bad source is malformed" 1 'source is not `SAID <date> ...`' "$as" --today 2026-09-20
-expect "a missing goal is malformed" 1 "; no goal;" "$as" --today 2026-09-20
-expect "a bad status is malformed" 1 "status is not provisional, confirmed, narrowed or retired" "$as" --today 2026-09-20
+expect "a missing goal is malformed" 1 "; no goal (" "$as" --today 2026-09-20
+expect "a bad status is malformed" 1 "status is not \`provisional\`" "$as" --today 2026-09-20
 expect "a repeated id is malformed" 1 "A1: repeats the id of line 3" "$as" --today 2026-09-20
 expect "the summary counts malformed entries" 1 "2 malformed assumption(s)" "$as" --today 2026-09-20
 cat >"$as/plan/assumptions.md" <<'EOF'
@@ -304,6 +304,29 @@ cat >"$as/plan/assumptions.md" <<'EOF'
 - status: provisional
 EOF
 expect "an assumption's pointer is checked" 1 "no file docs/gone.md" "$as" --today 2026-09-12
+grammar() { # grammar <description> <exit> <substring> <entry lines...>: one entry A1 with the given lines
+  d=$1; rc=$2; s=$3; shift 3
+  printf '## A1 · Rule\n' >"$as/plan/assumptions.md"; for l in "$@"; do printf '%s\n' "$l" >>"$as/plan/assumptions.md"; done
+  expect "$d" "$rc" "$s" "$as" --today 2026-09-20
+}
+grammar "an impossible source date is malformed, not a crash" 1 "2026-02-30 is not a calendar date" "- source: INFERRED 2026-02-30 x" "- goal: g" "- status: provisional"
+grammar "confirmed needs a date" 1 "status is not" "- source: SAID 2026-09-01 \"x\"" "- goal: g" "- status: confirmed"
+grammar "trailing words after a status are malformed" 1 "status is not" "- source: SAID 2026-09-01 \"x\"" "- goal: g" "- status: retired tomorrow"
+grammar "an impossible status date is malformed" 1 "status date 2026-13-01" "- source: SAID 2026-09-01 \"x\"" "- goal: g" "- status: confirmed 2026-13-01"
+grammar "narrowed by a missing entry is malformed" 1 "narrowed by A9, which is not in the register" "- source: SAID 2026-09-01 \"x\"" "- goal: g" "- status: narrowed 2026-09-02 by A9"
+grammar "a SAID entry is never provisional" 1 "a SAID entry is never provisional" "- source: SAID 2026-09-01 \"x\"" "- goal: g" "- status: provisional"
+grammar "two status lines are malformed" 1 "has two status lines" "- source: SAID 2026-09-01 \"x\"" "- goal: g" "- status: confirmed 2026-09-01" "- status: retired 2026-09-02"
+grammar "an unknown goal is valid and due" 0 "goal not given" "- source: SAID 2026-09-01 \"x\"" "- goal: ?" "- status: confirmed 2026-09-01"
+grammar "an INFERRED entry the owner confirmed is valid" 0 "1 entries, 0 due" "- source: INFERRED 2026-09-01 in x" "- goal: g" "- status: confirmed 2026-09-05"
+printf '## a1 lower case\n- source: SAID 2026-09-01 "x"\n- goal: g\n- status: confirmed 2026-09-01\n' >"$as/plan/assumptions.md"
+expect "a heading that is not an entry is malformed" 1 "heading is not" "$as" --today 2026-09-20
+printf '## A1 Rule without a separator\n- source: SAID 2026-09-01 "x"\n- goal: g\n- status: confirmed 2026-09-01\n' >"$as/plan/assumptions.md"
+expect "an entry heading without a separator is malformed" 1 "heading is not" "$as" --today 2026-09-20
+printf '## A1 · Rule\n- source: INFERRED 2026-09-01 x\n- goal: g\n- status: provisional\n' >"$as/plan/assumptions.md"
+expect "json carries review findings and exits 0" 0 '"kind": "review"' "$as" --today 2026-12-01 --json
+printf '## A1 · Rule\n- source: INFERRED 2026-09-01 x\n- status: provisional\n' >"$as/plan/assumptions.md"
+expect "json marks a malformed entry as divergence" 1 '"status": "divergence"' "$as" --today 2026-12-01 --json
+expect "a bad --today is a usage error" 2 "is not a date" "$as" --today 2026-02-30
 rm "$as/plan/assumptions.md"
 reject "no register, no assumptions line" "assumptions:" "$as"
 

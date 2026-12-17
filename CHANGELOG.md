@@ -7,10 +7,11 @@ Adds an assumption register: rules that constrain design now record whether the 
 ### Added
 
 - `MEMORY.md` §9 and `plan/assumptions.md`: one entry per design rule with `source: SAID|INFERRED <date>`, `goal`, `scope`, `status` (provisional, confirmed, narrowed, retired) and dated `cost:` lines. The goal binds, the wording does not. Any agent appends inferred entries and cost lines; only the owner moves a status. Work that adds a user-facing step on a provisional entry asks first.
-- `plancheck`: validates register entries (exit 1 on a missing source, date, goal or status, or a repeated id) and reports entries due for review: provisional over 14 days, or live with 3 or more cost lines.
+- `plancheck`: validates register entries (exit 1 on a missing or impossible source date, no goal, a status outside the exact forms, a SAID entry marked provisional, a `narrowed by` naming no entry, a repeated id or field, or a `##` heading that is not an entry) and reports entries due for review: provisional over 14 days, `goal: ?`, or live with 3 or more cost lines.
 - `/decide-nt`: a decision that states a rule also writes a `SAID` entry, asking for its goal when none is given; `confirm A<n>`, `narrow A<n>` and `retire A<n>` move an entry's status.
 - `/replan-nt` turns each due entry into a keep, narrow or retire question; `/resume-nt` names provisional and due entries in the brief; `/scaffold-nt` seeds the register from the handoff's constraints and marks doctrine-derived ones as inferred.
-- `/ux-review-nt` and `/walkthrough-nt` report a friction stack: every sign-in, pairing step, code, approval or prompt a person meets, tagged with the entry that requires it. A step no entry requires is a finding.
+- `/ux-review-nt` and `/walkthrough-nt` report a friction stack: every sign-in, pairing step, code, approval or prompt a person meets. The walkthrough tags each step with the entry that requires it; the cold ux-review does not read the register, and `/replan-nt` does the matching. A step no entry requires becomes an owner question.
+- Parallel writers (W6): review skills and concurrent sessions put new entries and cost lines in their own record; `/replan-nt` appends them to the register.
 
 ## [3.0.0] — 2026-12-17
 

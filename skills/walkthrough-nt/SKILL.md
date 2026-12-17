@@ -6,7 +6,7 @@ metadata:
   argument-hint: "[role or flow to focus, e.g. admin | checkout] | map"
   entry: "app boots with the shared demo seed; map mode also needs verify/features/"
   exit: "`plan/walkthrough-<date>.md` exists with a coverage row per role on the walked surface (browser, terminal or service), the armed invariant set, the chaos budget or its skip reason, and `## Impact`; the harness `doctor` exits 0; `git status --short` prints nothing outside `plan/` (fixes committed). Map mode: `plan/walkthrough-map-<date>.md` exists and marks every `verify/features/` file clean, changed or blocked"
-  writes: "code, the committed verification harness + feature map, plan/walkthrough-<date>.md, plan/walkthrough-<date>-run/ (recording or transcript + action log), plan/assumptions.md (cost lines only). Map mode: the harness and map only, plan/walkthrough-map-<date>.md"
+  writes: "code, the committed verification harness + feature map, plan/walkthrough-<date>.md, plan/walkthrough-<date>-run/ (recording or transcript + action log). Map mode: the harness and map only, plan/walkthrough-map-<date>.md"
 ---
 
 Drive the **running app the way its users do, one user role at a time**, walking each role's journeys as that user would, and **fix the logical errors you hit along the way**. This is a live runtime audit; `/forward-pass-nt` is the cold, read-only code audit.

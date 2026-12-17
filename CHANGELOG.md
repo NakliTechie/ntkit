@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+Separates the score a loop climbs on from the score a claim rests on. Prompted by a project whose agent tuned on its locked test set for two days under a "monotonic hill-climb ratchet" design: on 540 unseen examples its reported lead over the baseline vanished.
+
+### Changed
+
+- **Breaking:** `/lab-nt` `lab.py init` refuses until the campaign states `--holdout` (metric scored over a dataset) or `--no-holdout` (a speed or size reading). Existing campaigns keep their stored choice; scripts that call `init` need one of the two flags.
+- `/lab-nt`: a request to "hill climb" or "work through the night" on a metric runs as a campaign; claims outside it quote the held-out number. The confirmation set is split before the first reading, and the harness prints failure detail for dev cases only.
+- `DRIVER.md` rule 8: a ratchet climbs on a dev set and claims come from a lockbox; escaped defects become regression tests, never benchmark items. Rule 10: the cases behind a claim stay unreadable by the agent, as the judge stays unwritable.
+- `/scaffold-nt`: measured projects split the test set into dev and lockbox when it is locked, and the Benchmark batch scores the lockbox once per claim instead of "same test set, no tuning".
+
 ## [2.13.0] — 2026-12-16
 
 Adds a legal launch-risk screen to `/package-nt`, `plan/` freshness checks across `/resume-nt`, `/windup-nt` and `/replan-nt`, and two `/lab-nt` patterns.

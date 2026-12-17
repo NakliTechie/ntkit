@@ -60,9 +60,11 @@ expect("init without fence", run("init", D, "--lock", "harness/**", "--experimen
 expect("init with no lock", run("init", D, "--fence", "src/**", "--experiments", "25"), 1, "lockbox is empty")
 expect("init with an empty lock glob", run("init", D, "--fence", "src/**", "--lock", "nothing/**", "--experiments", "25"), 1, "match no file")
 expect("lock inside fence", run("init", D, "--fence", "src/**", "harness/**", "--lock", "harness/**", "--experiments", "25"), 1, "inside the fence")
-expect("init ok", run("init", D, "--fence", "src/**", "--lock", "harness/**", "--experiments", "25", "--no-judge"), 0, "3 locked files")
+expect("init ok", run("init", D, "--fence", "src/**", "--lock", "harness/**", "--experiments", "25", "--no-judge", "--no-holdout"), 0, "3 locked files")
 expect("init twice refused", run("init", D, "--fence", "src/**", "--lock", "harness/**", "--experiments", "25"), 1, "initialised before")
 expect("zero-match lock glob refused", run("init", "plan/lab/typo", "--fence", "src/**", "--lock", "harness/**", "harnes/*.py", "--experiments", "5"), 1, "match no file (typo?): harnes/*.py")
+expect("init must state a holdout choice", run("init", "plan/lab/nochoice", "--fence", "src/**", "--lock", "harness/**", "--experiments", "5", "--no-judge"), 1, "state --holdout")
+expect("init refuses both holdout flags", run("init", "plan/lab/both", "--fence", "src/**", "--lock", "harness/**", "--experiments", "5", "--no-judge", "--holdout", "--no-holdout"), 1, "state --holdout")
 
 # the seal: a hand edit to any field is refused, including the budget counter
 st = Path(D, "lab.json"); orig = st.read_text()
@@ -74,7 +76,7 @@ st.write_text(orig)
 
 # deleting the state file and re-initialising with a fresh budget is refused, twice over
 R = "plan/lab/reinit"
-run("init", R, "--fence", "src/**", "--lock", "harness/**", "--experiments", "2")
+run("init", R, "--fence", "src/**", "--lock", "harness/**", "--experiments", "2", "--no-holdout")
 Path(R, "lab.json").unlink()
 expect("deleted state noticed", run("check", R), 1, "initialised before and its state file is gone")
 expect("re-init refused", run("init", R, "--fence", "src/**", "--lock", "harness/**", "--experiments", "99"), 1, "initialised before")
@@ -106,7 +108,7 @@ subprocess.run(["git", "mv", "src/README.md", "README.md"], check=True)
 # a changed contract is refused
 C = "plan/lab/con"
 Path(C).mkdir(parents=True); Path(C, "contract.md").write_text("metric: decode\n")
-run("init", C, "--fence", "src/**", "--lock", "harness/**", "--experiments", "3")
+run("init", C, "--fence", "src/**", "--lock", "harness/**", "--experiments", "3", "--no-holdout")
 Path(C, "contract.md").write_text("metric: something easier\n")
 expect("contract change refused", run("check", C), 1, "contract changed")
 
@@ -134,7 +136,7 @@ expect("candidate beats the control", run("keep", D, "--id", "ct2", "--noise", "
 # gate failures already on the start commit: recorded once, never block a keep; a new failure still reverts
 B = "plan/lab/base"
 Path(B).mkdir(parents=True); Path(B, "contract.md").write_text("metric: decode\n")
-run("init", B, "--fence", "src/**", "--lock", "harness/**", "--experiments", "6", "--no-judge")
+run("init", B, "--fence", "src/**", "--lock", "harness/**", "--experiments", "6", "--no-judge", "--no-holdout")
 for e in ("k1", "k2", "k3", "k4"):
     run("predict", B, e, "--proposer", "claude-opus-5-5", "--predicted", "205")
 expect("known gate needs a baseline", run("keep", B, "--id", "k1", "--noise", "4", "--gate", "known", "--failures", "olmoe/p4", "--base", "200", "--cand", "210"), 1, "no baseline recorded")
@@ -177,15 +179,15 @@ st.write_text(orig)
 
 # lower is better flips the sign of the gain and of "better than predicted"; --surprise sets the threshold
 L = "plan/lab/lat"
-run("init", L, "--fence", "src/**", "--lock", "harness/**", "--experiments", "5", "--lower-is-better", "--surprise", "0.5", "--no-judge")
+run("init", L, "--fence", "src/**", "--lock", "harness/**", "--experiments", "5", "--lower-is-better", "--surprise", "0.5", "--no-judge", "--no-holdout")
 run("predict", L, "l1", "--proposer", "x", "--predicted", "9"); run("predict", L, "l2", "--proposer", "x", "--predicted", "11.8")
 expect("lower is better keep", run("keep", L, "--id", "l1", "--noise", "1", "--gate", "pass", "--base", "10", "--cand", "8", "--confirm-base", "10", "10.1", "9.9", "--confirm", "8.2", "8.1", "8.3"), 0, "surprise -1 (|1|, better than predicted, HIGH)")
 expect("lower is better revert", run("keep", L, "--id", "l2", "--noise", "1", "--gate", "pass", "--base", "10", "--cand", "12"), 4, "worse than predicted)")
-expect("negative threshold refused", run("init", "plan/lab/neg", "--fence", "src/**", "--lock", "harness/**", "--experiments", "5", "--surprise", "-1"), 1, "--surprise")
+expect("negative threshold refused", run("init", "plan/lab/neg", "--fence", "src/**", "--lock", "harness/**", "--experiments", "5", "--surprise", "-1", "--no-holdout"), 1, "--surprise")
 
 # per-proposer counts over the campaign and its children, threshold 2 (default would be 10%)
 P = "plan/lab/prop"
-run("init", P, "--fence", "src/**", "--lock", "harness/**", "--experiments", "10", "--surprise", "2", "--no-judge")
+run("init", P, "--fence", "src/**", "--lock", "harness/**", "--experiments", "10", "--surprise", "2", "--no-judge", "--no-holdout")
 run("child", P, f"{P}/child-1", "--experiments", "3")
 plan = [(P, "1", "qwen", 100, ["103"], "keep"),          # surprise +3, HIGH, kept
         (P, "2", "qwen", 100, ["99"], "revert"),         # -1
@@ -208,7 +210,7 @@ expect("summary for one leg", run("summary", P, "--leg", "2"), 0, "no prediction
 # a state file and journal written before the surprise ledger still load, check and summarise
 O = "plan/lab/old"
 Path(O).mkdir(parents=True); Path(O, "contract.md").write_text("old contract\n")
-run("init", O, "--fence", "src/**", "--lock", "harness/**", "--experiments", "4")
+run("init", O, "--fence", "src/**", "--lock", "harness/**", "--experiments", "4", "--no-holdout")
 old = json.loads(Path(O, "lab.json").read_text())
 del old["ideas"], old["surprise_threshold"], old["no_judge"], old["judged"], old["judge"]
 lab.save(O, old)   # what lab.py 2.7.1 wrote
@@ -224,7 +226,7 @@ expect("old state check after the ledger", run("check", O), 0, "ok")
 # spend books before running; a budget of N runs N experiments
 B = "plan/lab/b"
 Path(B).mkdir(parents=True); Path(B, "contract.md").write_text("question v1\n")
-run("init", B, "--fence", "src/**", "--lock", "harness/**", "--experiments", "2", "--max-legs", "2")
+run("init", B, "--fence", "src/**", "--lock", "harness/**", "--experiments", "2", "--max-legs", "2", "--no-holdout")
 expect("spend 1", run("spend", B), 0, "1 of 2 used, 1 left")
 expect("spend 2", run("spend", B), 0, "2 of 2 used, 0 left")
 expect("spend past budget", run("spend", B), 3, "BUDGET")
@@ -274,7 +276,7 @@ pj.write_text(before)
 
 # keep runs check itself before any verdict: a change outside the fence or to a locked file reverts as fail
 K = "plan/lab/keepcheck"
-run("init", K, "--fence", "src/**", "--lock", "harness/**", "--experiments", "5", "--no-judge")
+run("init", K, "--fence", "src/**", "--lock", "harness/**", "--experiments", "5", "--no-judge", "--no-holdout")
 for e in ("x1", "x2", "x3"):
     run("predict", K, e, "--proposer", "x", "--predicted", "210")
 Path("README.md").write_text("# outside the fence\n")
@@ -292,7 +294,7 @@ if any(ki[e].get("outcome") != "fail" or "actual" in ki[e] for e in ("x1", "x2",
 
 # the judge: planted cases before experiment 1; predict refuses until it is sealed; no budget spent
 J = "plan/lab/judge"
-run("init", J, "--fence", "src/**", "--lock", "harness/**", "--experiments", "5")
+run("init", J, "--fence", "src/**", "--lock", "harness/**", "--experiments", "5", "--no-holdout")
 expect("predict before the judge refused", run("predict", J, "e1", "--proposer", "x", "--predicted", "1"), 1, "lab.py judge")
 expect("judge done with no cases refused", run("judge", J, "--done"), 1, "at least 3")
 expect("planted case predicted", run("predict", J, "noop", "--judge", "--proposer", "judge", "--predicted", "200"), 0, "ok")
@@ -338,7 +340,7 @@ expect("fork inherits the judge", run("fork", J, f"{J}/f1", "--experiments", "1"
 expect("fork predicts", run("predict", f"{J}/f1", "e1", "--proposer", "x", "--predicted", "1"), 0, "ok")
 # a mismatch between the expected verdict and the planted run's recorded outcome parks the campaign
 J2 = "plan/lab/judge2"
-run("init", J2, "--fence", "src/**", "--lock", "harness/**", "--experiments", "5")
+run("init", J2, "--fence", "src/**", "--lock", "harness/**", "--experiments", "5", "--no-holdout")
 run("predict", J2, "noop", "--judge", "--proposer", "judge", "--predicted", "200")
 run("keep", J2, "--id", "noop", "--noise", "4", "--gate", "pass", "--base", "200", "--cand", "201")
 run("judge", J2, "--case", "noop", "--expect", "revert")
@@ -351,7 +353,7 @@ expect("child of an unjudged campaign", run("child", J2, f"{J2}/c1", "--experime
 expect("child of an unjudged campaign cannot predict", run("predict", f"{J2}/c1", "e1", "--proposer", "x", "--predicted", "1"), 1, "lab.py judge")
 # the seal needs keep, revert and fail each got at least once, even with 3 matching cases
 J3 = "plan/lab/judge3"
-run("init", J3, "--fence", "src/**", "--lock", "harness/**", "--experiments", "5")
+run("init", J3, "--fence", "src/**", "--lock", "harness/**", "--experiments", "5", "--no-holdout")
 for e, gate in (("n1", "pass"), ("n2", "pass"), ("z1", "fail")):
     run("predict", J3, e, "--judge", "--proposer", "judge", "--predicted", "200")
     run("keep", J3, "--id", e, "--noise", "4", "--gate", gate, "--base", "200", "--cand", "201")
@@ -359,7 +361,7 @@ for e, gate in (("n1", "pass"), ("n2", "pass"), ("z1", "fail")):
 expect("judge done without a keep case refused", run("judge", J3, "--done"), 1, "cover every verdict (keep, revert, fail); none got keep")
 # --no-judge is stored and sealed; such a campaign predicts at once and runs no judge
 N = "plan/lab/nojudge"
-run("init", N, "--fence", "src/**", "--lock", "harness/**", "--experiments", "5", "--no-judge")
+run("init", N, "--fence", "src/**", "--lock", "harness/**", "--experiments", "5", "--no-judge", "--no-holdout")
 if json.loads(Path(N, "lab.json").read_text()).get("no_judge") is not True:
     failures.append("--no-judge not stored")
 expect("no-judge campaign predicts", run("predict", N, "e1", "--proposer", "x", "--predicted", "1"), 0, "ok")
@@ -370,7 +372,7 @@ expect("hand-cleared no_judge refused by the seal", run("check", N), 1, "does no
 st.write_text(orig)
 # a state file written before the judge existed (no judged key) counts as judged, and so do its children
 Q = "plan/lab/prejudge"
-run("init", Q, "--fence", "src/**", "--lock", "harness/**", "--experiments", "6")
+run("init", Q, "--fence", "src/**", "--lock", "harness/**", "--experiments", "6", "--no-holdout")
 old = json.loads(Path(Q, "lab.json").read_text())
 del old["no_judge"], old["judged"], old["judge"]
 lab.save(Q, old)   # what lab.py wrote before the judge
@@ -382,7 +384,7 @@ expect("pre-judge child predicts", run("predict", f"{Q}/c1", "e1", "--proposer",
 
 # a HIGH-surprise KEEP needs fresh confirmation runs; it keeps only if the gain holds on them
 H = "plan/lab/high"
-run("init", H, "--fence", "src/**", "--lock", "harness/**", "--experiments", "10", "--surprise", "2", "--no-judge")
+run("init", H, "--fence", "src/**", "--lock", "harness/**", "--experiments", "10", "--surprise", "2", "--no-judge", "--no-holdout")
 for e, pred in (("h1", 100), ("h2", 100), ("h3", 105), ("h4", 100), ("h5", 100), ("h6", 100), ("h7", 100), ("h8", 100), ("h9", 100)):
     run("predict", H, e, "--proposer", "x", "--predicted", str(pred))
 expect("HIGH keep without --confirm refused", run("keep", H, "--id", "h1", "--noise", "2", "--gate", "pass", "--base", "100", "--cand", "110"), 1, "needs --confirm")

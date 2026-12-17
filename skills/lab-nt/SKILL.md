@@ -31,7 +31,7 @@ Contract fields, each with its default, stated rather than asked:
 | stagnation | 8 experiments without a kept gain | STAGNANT |
 | forks | 3 per fork point, at 1/3 and 2/3 of a leg of 12+ experiments | `lab.py forks`; `off` disables |
 | fork brief | `journal` | `tip` gives forks only the contract and the tip, not the journal |
-| holdout | no default: `init` refuses until the contract states `--holdout` or `--no-holdout` | `--holdout` for a metric scored over a dataset (held-out cases locked, scored once per leg, required for GOAL-MET); `--no-holdout` for a speed or size reading |
+| holdout | no default: `init` refuses until the contract states `--holdout <glob>...` or `--no-holdout` | `--holdout` for a metric scored over a dataset (the named case files must be locked; one recorded confirmation per leg, required for GOAL-MET); `--no-holdout` for a speed or size reading |
 | judge | on | planted cases must get their expected verdicts before experiment 1; `init --no-judge` only with the owner's say-so |
 | device | `own` | `shared` (one GPU, one benchmark box) serialises forks and children |
 | max depth | 2 | `lab.py child` refuses deeper |

@@ -64,7 +64,9 @@ expect("init ok", run("init", D, "--fence", "src/**", "--lock", "harness/**", "-
 expect("init twice refused", run("init", D, "--fence", "src/**", "--lock", "harness/**", "--experiments", "25"), 1, "initialised before")
 expect("zero-match lock glob refused", run("init", "plan/lab/typo", "--fence", "src/**", "--lock", "harness/**", "harnes/*.py", "--experiments", "5"), 1, "match no file (typo?): harnes/*.py")
 expect("init must state a holdout choice", run("init", "plan/lab/nochoice", "--fence", "src/**", "--lock", "harness/**", "--experiments", "5", "--no-judge"), 1, "state --holdout")
-expect("init refuses both holdout flags", run("init", "plan/lab/both", "--fence", "src/**", "--lock", "harness/**", "--experiments", "5", "--no-judge", "--holdout", "--no-holdout"), 1, "state --holdout")
+expect("init refuses both holdout flags", run("init", "plan/lab/both", "--fence", "src/**", "--lock", "harness/**", "--experiments", "5", "--no-judge", "--holdout", "harness/**", "--no-holdout"), 1, "state --holdout")
+expect("held-out files must be locked", run("init", "plan/lab/unlocked", "--fence", "src/**", "--lock", "harness/**", "--experiments", "5", "--no-judge", "--holdout", "src/**"), 1, "not locked")
+expect("holdout glob must match a file", run("init", "plan/lab/nomatch", "--fence", "src/**", "--lock", "harness/**", "--experiments", "5", "--no-judge", "--holdout", "cases/**"), 1, "match no file")
 
 # the seal: a hand edit to any field is refused, including the budget counter
 st = Path(D, "lab.json"); orig = st.read_text()
@@ -423,7 +425,7 @@ if [hi_[e].get("outcome") for e in ("h1", "h2", "h3", "h4", "h5", "h6", "h7", "h
 # held-out confirmation and replay: GOAL-MET needs one confirmed score per leg; every stored keep decision recomputes
 HO = "plan/lab/ho"
 expect("holdout refused without --holdout at init", run("holdout", D, "--base", "1", "--cand", "2", "--noise", "0.1"), 1, "without --holdout")
-expect("init with --holdout", run("init", HO, "--fence", "src/**", "--lock", "harness/**", "--experiments", "9", "--no-judge", "--holdout"), 0, "held-out confirmation required")
+expect("init with --holdout", run("init", HO, "--fence", "src/**", "--lock", "harness/**", "--experiments", "9", "--no-judge", "--holdout", "harness/**"), 0, "held-out confirmation required")
 expect("GOAL-MET refused with no held-out score", run("end", HO, "GOAL-MET"), 1, "run `lab.py holdout`")
 expect("predict ho1", run("predict", HO, "ho1", "--proposer", "t", "--predicted", "105"), 0)
 expect("keep ho1", run("keep", HO, "--id", "ho1", "--noise", "2", "--gate", "pass", "--base", "100", "100", "--cand", "105", "105"), 0, "KEEP")

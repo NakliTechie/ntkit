@@ -6,9 +6,9 @@ Separates the score a loop climbs on from the score a claim rests on. Prompted b
 
 ### Changed
 
-- **Breaking:** `/lab-nt` `lab.py init` refuses until the campaign states `--holdout` (metric scored over a dataset) or `--no-holdout` (a speed or size reading). Existing campaigns keep their stored choice; scripts that call `init` need one of the two flags.
-- `/lab-nt`: a request to "hill climb" or "work through the night" on a metric runs as a campaign; claims outside it quote the held-out number. The confirmation set is split before the first reading, and the harness prints failure detail for dev cases only.
-- `DRIVER.md` rule 8: a ratchet climbs on a dev set and claims come from a lockbox; escaped defects become regression tests, never benchmark items. Rule 10: the cases behind a claim stay unreadable by the agent, as the judge stays unwritable.
+- **Breaking:** `/lab-nt` `lab.py init` refuses until the campaign states `--holdout <glob>...` (metric scored over a dataset) or `--no-holdout` (a speed or size reading). `--holdout` now takes the held-out case files, each glob must match a file, and every match must be locked. Existing campaigns keep their stored choice; scripts that call `init` need one of the two forms.
+- `/lab-nt`: a request to "hill climb" or "work through the night" on a metric runs as a campaign; claims outside it quote the held-out number. The confirmation set is split before the first reading, and the harness prints failure detail for dev cases only. The docs now say plainly that `lab.py holdout` compares readings the agent supplies; it does not run the harness.
+- `DRIVER.md` rule 8: a ratchet climbs on a dev set and claims come from a lockbox; escaped defects become regression tests, never benchmark items. Rule 10: the cases behind a claim stay out of the agent's sight, with tools reporting pass counts only; a lock stops edits, not reads.
 - `/scaffold-nt`: measured projects split the test set into dev and lockbox when it is locked, and the Benchmark batch scores the lockbox once per claim instead of "same test set, no tuning".
 
 ## [2.13.0] — 2026-12-16

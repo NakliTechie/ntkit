@@ -1,6 +1,6 @@
 ## The launch video (Phase 2)
 
-Made by brag, vendored in [`brag/`](brag/VENDORED.md). You assemble the direction and take the output; brag owns the story, visuals, audio and render.
+Made by [brag](https://github.com/latent-spaces/brag) (MIT), a separate skill you install yourself; ntkit does not bundle it. You assemble the direction and take the output; brag owns the story, visuals, audio and render.
 
 > **Default: quick, clean and peppy.** A launch video or promo is designed plates plus static screenshots of the live
 > app: title, the claim, two or three screenshots with callouts, the URL. Do not record real playback, drive the app,
@@ -23,21 +23,16 @@ Made by brag, vendored in [`brag/`](brag/VENDORED.md). You assemble the directio
 
 Use `promo` when the user asks for a promo, or names a leadership, executive or non-technical audience. Otherwise use `demo`.
 
-### Pick the path: which brag runs
+### Run brag
 
-| When | Path | Read and follow |
-|---|---|---|
-| You are a current Claude Opus model (brag's own docs name Opus 5.5), and the user did not ask for the full workflow or a voiceover | brag-slim: you build and render the video with local tools | `brag/slim.md` |
-| Any other model, you cannot tell which model you are, or the user asked for the full workflow or a voiceover | full brag: Hyperframes builds and renders | `brag/brag.md` |
-
-Read the file and follow it for the rest of this step, with the direction below as the user's input. The selected workflow is bundled with this skill. Read `<skill-dir>` in either file as `$SKILL/modes/package/references/brag/`.
+Invoke the installed brag skill once, with the direction below as its input. brag picks its own path: brag-slim on a current Claude Opus model, where you build and render the video with local tools, or full brag, where Hyperframes builds and renders. A voiceover or an explicit "full workflow" request sends it to the full path.
 
 ### Preconditions: a miss skips the video, it never blocks the run
 
+- **brag is installed**: a `brag` skill is in this session's skill list. Missing → skip the video with the reason "brag not installed" and name its repo, so the user can add it.
 - **`ffmpeg -version` exits 0.** A Homebrew upgrade can leave a binary on `PATH` that no longer loads its libraries; the fix is `brew upgrade ffmpeg`.
 - **A surface to show**: a browser app, or a CLI whose transcripts show it working.
 - **Full path only**: `node --version` is 22 or later, `npx hyperframes doctor` passes, and the Hyperframes companion skills are installed (`npx hyperframes skills`). Offline or refused → skip with the reason.
-- **Music** is not vendored (license; `brag/VENDORED.md`). The full path runs without it, or with a track the user supplies; tracks in `brag/assets/music/` stay out of commits.
 
 ### The direction
 
@@ -54,7 +49,7 @@ Hand brag one brief with every item below; do not invoke it and then feed the di
 
   No Unity sentence → `polished`. Use the loud presets (`chaotic`, `yc-parody`, `cinematic`) only when the user asks for one.
 - **On-screen words, every tone**: tell brag that this rule overrides the example lines in its `tones.md`. Every line of on-screen text and narration is either a name (the product name, a feature name, a number with its unit) or a full sentence with a subject and a verb. A tone changes the size, speed and loudness of the words, never whether they form sentences. Avoid the shapes in the repo's `ATTEST.md` section 4.4; in video the common ones are verbless fragments for rhythm ("Obvious mistake.", "One file. No server."), a denial of a view nobody stated followed by a reveal, a tagline written to be quoted rather than to say what the product does, and a metaphor in place of what the product does. Test each line by deleting it: if the viewer loses no fact about the product, cut it. Check `share-copy.txt` and every plate against this rule before step 3.
-- **Length**: for `promo`, pass `--duration 40` on either path. `demo` takes brag's default.
+- **Length**: for `promo`, pass `--duration 40`. `demo` takes brag's default.
 - **Voice (narration)**: narrate `promo` videos by default. Pass `--voice`, which routes to the full brag path, since brag-slim does no voiceover. Brag's default Kokoro voice `af_heart` is a soft, warm female voice; keep it. Direct brag to keep the voiceover soft and low — the voice track about `0.7`, the music well under it — so it reads as a calm bed, not an announcer. `demo` stays silent unless the user asks for voice. When the full path is unavailable, skip the voice, like the video itself.
 - **Storyboard beats, `demo`**: when the `/guide-nt` generator (`guide/capture.*` or `demo/capture.*`) defines `HERO_FLOW`, pass those captures in order as the entry → key action → result beats, each with its target (URL or command). Without `HERO_FLOW`, derive the flow from the README's "how it works" and the main route.
 - **Storyboard beats, `promo`**: one beat per key feature the product has today, from the README and the feature list. Each beat is one short full sentence saying what the viewer gets from it, held 3–4 s, over a screen that moves: crop, zoom, pan, or a desktop screen paired with a phone screen. Open with who it is for; add no supporting line unless it earns its place.

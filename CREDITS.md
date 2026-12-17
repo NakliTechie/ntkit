@@ -14,7 +14,7 @@ These are adapted from their sources' text, so their licences apply to those pas
 | [mattpocock/skills](https://github.com/mattpocock/skills) (`improve-codebase-architecture`, `codebase-design`, `DEEPENING.md`) | MIT | `review-nt code` churn, structure tests, recorded-decision rule, test dependency categories |
 | [LongCat-DeepResearch](https://github.com/meituan-longcat/LongCat-DeepResearch), © 2026 LongCat (Meituan) | MIT; full text in `skills/research-nt/references/LICENSE-longcat` | `research-nt` prompts |
 | [openclaw](https://github.com/openclaw/openclaw) `test-audit` skill | not stated | `review-nt code` test-value lens (paraphrased) |
-| [brag](https://github.com/latent-spaces/brag) by Shunit Haviv Hakimi | MIT, vendored with its licence | `ship-nt package` launch video |
+| [brag](https://github.com/latent-spaces/brag) by Shunit Haviv Hakimi | MIT; installed separately, not bundled | `ship-nt package` launch video |
 | [disktree](https://github.com/tobi/disktree) by Tobias Lütke | MIT | `tidy-nt project` scanner (a fork) |
 | [pi-workflows](https://github.com/osolmaz/pi-workflows) | — | the skill authoring standard |
 
@@ -38,6 +38,8 @@ Apache-2.0 notice: portions of `skills/review-nt/modes/code*` and `skills/review
 | MiniMax Code team, `independent-review` and `harness-experiment` skills | the three-input review brief; A/B eval report fields |
 | TandemLLM conductor | `SUBSTANCE.md` §6.18–20 run guards |
 | TokenEconomizer (arXiv:2610.22732) | `traces-nt` spend ranking |
+| Google `elephant-goldfish-model` | `AUTHORING.md` §7: a review that did not run is not clean; contest a finding only with evidence |
+| Google Agent Mesh agent skill | `install.sh --list` and `--update` |
 | Anthropic, "The components of agent memory" (2026-11-06) | `MEMORY.md` W6; `prefs-nt` size budget |
 | Tinycharts and `statechart-art` (April Zhu; `kevintngo/statechart-art`, MIT) | `guide-nt` rules panel and chart rubric; the panel uses a Python checker in place of TLA+ and TLC |
 | Thermite (`iammrduncan/thermite`, Apache-2.0); Tan et al., "Scaling Discovery Requires Forgetting" (arXiv:2610.20563) | `lab-nt` judge check, re-measured HIGH-surprise wins, saved reverts, interleaving and per-leg noise floor, fork brief setting |

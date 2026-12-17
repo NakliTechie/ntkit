@@ -54,8 +54,8 @@ contract; everything else follows from it.
 
 | Kind | Files | Rule |
 |---|---|---|
-| **Record** | `soc.md` (legacy, read-only) · `<type>-<date>.md` reports · `research/` reports · `<date>-summary.md` · `lab/<slug>/journal.md` · `history.md` `## Log` · `assumptions.md` (§9) · `_archive/` | Append-only. Once written, an entry is never edited or deleted. A dead end is recorded exactly like a success. |
-| **Derived** | `pending.md` · `workplan.md` · `history.md` `## Decisions` · `history.md` `## Dead ends` · `standing.md` (optional, §7) | A projection over the record. Rewritten wholesale by the reconcile pass, and by nothing else. |
+| **Record** | `soc.md` (legacy, read-only) · `<type>-<date>.md` reports · `research/` reports · `<date>-summary.md` · `lab/<slug>/journal.md` · `history.md` `## Log` · `assumptions.md` (§8) · `_archive/` | Append-only. Once written, an entry is never edited or deleted. A dead end is recorded exactly like a success. |
+| **Derived** | `pending.md` · `workplan.md` · `history.md` `## Decisions` · `history.md` `## Dead ends` | A projection over the record. Rewritten wholesale by the reconcile pass, and by nothing else. |
 
 Outside both kinds: `failures.md`, one line per failed command shape, derived from the
 session transcripts (which live outside `plan/`). `/windup-nt` merges it with
@@ -128,7 +128,7 @@ Declaring the impact is the **recording** agent's job. Applying it is the reconc
 pass's job. They are different acts by different writers, and keeping them apart is
 what makes W4 enforceable.
 
-**Exempt:** `assumptions.md` (§9), whose entries change no derived file, and `soc.md`. `soc.md` is legacy and read-only: no command writes it any more, because models now log
+**Exempt:** `assumptions.md` (§8), whose entries change no derived file, and `soc.md`. `soc.md` is legacy and read-only: no command writes it any more, because models now log
 mid-stream in their own records. An existing file stays a record; `/replan-nt` triages it
 once and archives it.
 
@@ -194,10 +194,10 @@ the derived files. It is mechanical, it never calls a model, and it never edits 
 | **ghost** | A record `## Impact` line whose target has no matching derived item. Work was done and silently dropped. |
 | **misquote** | A quoted tag whose words are not in the record it names. The item claims something its source does not say. |
 | **dangling** | An `[at:]` pointer that names a file, line or commit the repo no longer has. The item points at something that moved. |
-| **assumption** | An `assumptions.md` entry with no `SAID`/`INFERRED` source and date, no goal, no valid status, or a repeated id (§9). A rule nobody can trace. |
+| **assumption** | An `assumptions.md` entry with no `SAID`/`INFERRED` source and date, no goal, no valid status, or a repeated id (§8). A rule nobody can trace. |
 | **untagged** | A derived item with no provenance tag. Reported as info, never as failure — this is the legacy case and the hand-written case. |
 | **unreachable** | An `[at: session:<id>]` whose transcript is not on this machine, or a commit pointer outside a git repo. Reported as info, because transcripts are local. |
-| **review** | An `assumptions.md` entry provisional for more than 14 days, or still live with 3 or more cost lines (§9). Reported as info: it goes to the owner, it does not fail the check. |
+| **review** | An `assumptions.md` entry provisional for more than 14 days, or still live with 3 or more cost lines (§8). Reported as info: it goes to the owner, it does not fail the check. |
 
 ```
 plancheck            # exit 0 clean · 1 divergence found · 2 could not run
@@ -227,33 +227,7 @@ tedious to verify, which is what a checker is for.
 - **It does not add a daemon, a database, or a format.** `plan/` stays plain markdown a
   person can read and edit. Everything above is a convention plus one script.
 
-## 7. Standing questions
-
-`pending.md` and `workplan.md` answer two fixed questions: what is open, and what to do
-next. A repo can keep answers to more questions current in an optional `plan/standing.md`:
-
-```markdown
-# Standing questions
-
-## What is waiting on the owner?
-- The Postgres decision at 10k rows  [from: 2026-09-10-summary "parked until usage passes 10k rows"]
-
-## What did the last live check find?
-- none  [from: live-check-2026-09-20]
-```
-
-- **The questions are the human's.** Only a person adds, removes or rewords a `##`
-  question (W1). An agent never does.
-- **The answers are derived.** Only the reconcile pass rewrites the bullets under a
-  question (W4), from the records, each with a `[from:]` tag and, where it can, a quote.
-  An answer with nothing behind it is `- none` with the tag of the record that shows it.
-- **Read, not rediscovered.** `/resume-nt` prints the answers as they stand. It never
-  recomputes them, so a session starts from settled answers at no cost.
-- `plancheck` treats `standing.md` like `pending.md`: every answer is provenance-checked.
-
-No `standing.md`, no change: the file is opt-in, and nothing else depends on it.
-
-## 8. Recall over the records
+## 7. Recall over the records
 
 Records are append-only and `_archive/` only grows, so "when and why did we drop X" means
 reading old files. With [scholia](https://github.com/NakliTechie/scholia) installed,
@@ -263,7 +237,7 @@ name. `--since`, `--until` and `--chrono` narrow it. It needs no vault, reads on
 builds its index in memory each run. Without scholia, `rg -n <terms> plan/` does the same
 job without ranking or dates.
 
-## 9. Assumptions
+## 8. Assumptions
 
 Over a project, two kinds of statement turn into rules that bind every later change: what the
 owner **said**, and what an agent **inferred** from it. Kept in the same files with the same

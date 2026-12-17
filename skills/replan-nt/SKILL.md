@@ -6,7 +6,7 @@ metadata:
   argument-hint: "(none)"
   entry: "plan/ accumulated beyond the three canonical files"
   exit: "three canonical files rebuilt; replay check reported; sources archived"
-  writes: "plan/history.md, plan/pending.md, plan/workplan.md, plan/standing.md (answers only, if the file exists), plan/assumptions.md (appends from records), plan/_archive/, plan/ideas.md (or IDEAS.md) from soc triage"
+  writes: "plan/history.md, plan/pending.md, plan/workplan.md, plan/assumptions.md (appends from records), plan/_archive/, plan/ideas.md (or IDEAS.md) from soc triage"
 ---
 
 Consolidate the project's `plan/` folder into three canonical files and archive the folded sources. Never commit or push; `plan/` is gitignored. Not in a git repo with a `plan/` → ask which project.
@@ -21,7 +21,7 @@ List everything in `plan/` except `_archive/`. Classify each file into exactly o
 - **Stream-of-consciousness log** — `plan/soc.md`, a legacy file no command writes any more; fold it only if present. → **triage line by line**, never blanket-fold: load-bearing choices → `history.md` Decisions (dated from the entry's timestamp); actionable future work → the ideas backlog (`plan/ideas.md`, or `IDEAS.md` if the repo has one); deferred / "not now" → `pending.md` `## Parked`; questions → `pending.md` Open questions; the rest → `history.md` Log under the entry's date. Archive it as `soc-<replan-date>.md` so the next cycle's name doesn't collide.
 - **Dated audit report** — any `plan/<type>-YYYY-MM-DD.md` written by a kit command. → open (`[ ]`/`[~]`) and deferred items into `pending.md`/`workplan.md`; verified false positives and non-issues into `history.md` Dead ends (finding ID + one-line reason); anything that is really a *decision* (structural recommendations, major bumps) surfaces for `/decide-nt`. Archive.
 - **Lab campaign** — `plan/lab/<slug>/` (from `/lab-nt`). → fold each leg report that no derived item and no `## Log` line cites yet: apply its `## Impact` lines, then append a Log line tagged `[from: <date>-leg]` so the next replan skips it. Leave the folder in place, never archive it; `/lab-nt` resumes from it.
-- **Canonical output** — `pending.md`, `workplan.md`, `history.md` → rewritten this run; `standing.md` → answers only (Step 4.7).
+- **Canonical output** — `pending.md`, `workplan.md`, `history.md` → rewritten this run.
 - **Named design / intentional artifact** — anything with a meaningful name: `feature-x-design.md`, `<milestone>-breakdown.md`, `pending-from-<source>.md`, charters, spec drafts. → **leave untouched**
 
 From every record you fold, apply each `## Impact` line not yet reflected in the derived files. A status flip the recorder already made (W3) needs nothing, and neither does a `<date>-summary`'s Impact (windup applied it). Print the classification and proceed without waiting. Unsure whether a file is named design or unnamed scratch → treat it as named, leave it untouched, and list it under `Preserved` in the Step 7 summary.
@@ -108,9 +108,9 @@ If the script is not available, fall back to reading: replay the rebuilt `## Dec
 
 **Don't fix silently.** Report the result in the Step 7 summary (`Replay: clean` or `Replay: N orphans / M ghosts / K misquotes / D dangling pointers — <one line each>`) and fold the obvious ones back: an orphan gets a dated log line, a ghost gets parked or explicitly closed, a misquote gets its item reworded to what the record says (or its quote corrected, if the item was right and the quote careless), and a dangling pointer is moved to where the thing is now, or dropped.
 
-**Fold assumption records first** ([MEMORY.md §9](https://github.com/NakliTechie/ntkit/blob/main/MEMORY.md#9-assumptions)). From the records folded this run: append each `## Assumptions` entry to `plan/assumptions.md` under the next free id, and each `## Assumption costs` line as a `cost:` line under its entry. For each `## Friction stack` in a ux-review report, find the entry that requires each step; add a cost line to it, or, when no entry requires the step, an Open question: `- Friction with no rule: <step>. Keep it as a rule, or remove the step?  [from: <report>]`. Re-run `plancheck` after.
+**Fold assumption records first** ([MEMORY.md §8](https://github.com/NakliTechie/ntkit/blob/main/MEMORY.md#8-assumptions)). From the records folded this run: append each `## Assumptions` entry to `plan/assumptions.md` under the next free id, and each `## Assumption costs` line as a `cost:` line under its entry. For each `## Friction stack` in a ux-review report, find the entry that requires each step; add a cost line to it, or, when no entry requires the step, an Open question: `- Friction with no rule: <step>. Keep it as a rule, or remove the step?  [from: <report>]`. Re-run `plancheck` after.
 
-**Due assumptions go to the owner.** Each `review` finding becomes one item under `pending.md` `## Open questions`: `- A<n> <title>: keep, narrow or retire? <why it is due>; goal: <its goal>  [from: assumptions "<its title>"]`. Never flip an entry's status yourself; the owner does that through `/decide-nt` ([MEMORY.md §9](https://github.com/NakliTechie/ntkit/blob/main/MEMORY.md#9-assumptions)).
+**Due assumptions go to the owner.** Each `review` finding becomes one item under `pending.md` `## Open questions`: `- A<n> <title>: keep, narrow or retire? <why it is due>; goal: <its goal>  [from: assumptions "<its title>"]`. Never flip an entry's status yourself; the owner does that through `/decide-nt` ([MEMORY.md §8](https://github.com/NakliTechie/ntkit/blob/main/MEMORY.md#8-assumptions)).
 
 ## Step 4.6: Tag provenance
 
@@ -123,10 +123,6 @@ Every item you wrote into `pending.md` or `workplan.md` this run carries a trail
 ```
 
 Grammar: `[from: <record-slug>]`, `[from: <report>#<finding-id>]`, `[from: soc:<timestamp>]`, or `[from: hand]`. **Quote when you can:** add the record's own words after the source, `[from: 2026-09-10-summary "parked until usage passes 10k rows"]`, a few words to one sentence, copied exactly, no `]` or `"` inside ([MEMORY.md §4](https://github.com/NakliTechie/ntkit/blob/main/MEMORY.md#4-provenance)). Carry existing tags through untouched. **Leave pre-existing untagged items alone**: a back-filled tag you cannot source is invented provenance.
-
-## Step 4.7: Refresh standing questions
-
-Only if `plan/standing.md` exists ([MEMORY.md §7](https://github.com/NakliTechie/ntkit/blob/main/MEMORY.md#7-standing-questions)). For each `##` question, rewrite the bullets under it from the records you just folded plus the canonical files: every bullet tagged, quoted where the record has the words, `- none  [from: <record>]` when the records show nothing. **Never add, remove, reorder or reword a question**; questions are the human's. Re-run `plancheck` if Step 4.5 ran before this step. No `standing.md` → skip silently; never create one.
 
 ## Step 5: Archive source files
 
@@ -146,7 +142,6 @@ Replanned <project-name>.
 Folded into history.md: <N> daily summaries, <M> scratch files
 pending.md: <X> Now / <Y> Parked / <Z> Open questions
 workplan.md: <N> chunks, top chunk = "<title>"
-[if standing.md exists:] standing.md: <N> questions refreshed
 Archived to plan/_archive/: <count> files
 Replay: <clean | N orphans / M ghosts / K misquotes — one line each>
 [if assumptions.md exists:] Assumptions: <N> entries, <D> due for review (now in Open questions)

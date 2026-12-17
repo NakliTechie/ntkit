@@ -92,6 +92,17 @@ finding names the problem, its `path:line`, the reason, and a severity (blocking
 should-fix, nit). Pattern from the MiniMax Code team's `independent-review` skill
 (idea only).
 
+**A review that did not run is not a clean review.** A reviewer that times out,
+is refused a tool, or returns nothing gets one retry. The report then carries a
+status row per reviewer (`ran`, `ran after retry`, `not run: <reason>`), and a
+`not run` reviewer counts as missing evidence, never as zero findings.
+
+**The author triages findings; only evidence overturns one.** The author may
+contest a finding only by citing something the reviewer could have read: a line
+in the diff, the requirement, or a check output. "I meant it that way" is not
+evidence. An uncontested finding is fixed or logged as an open item. Both rules
+after Google's `elephant-goldfish-model` (idea only).
+
 ## 8. Working memory: fold, don't discard
 
 Long-running commands manage their own context at chosen seams (batch

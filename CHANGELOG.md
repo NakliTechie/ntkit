@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [3.1.0] — 2026-12-17
+
 Adds an assumption register: rules that constrain design now record whether the owner said them or an agent inferred them, the goal each serves, and what each has cost. Prompted by a product where agent-inferred privacy rules stacked device approvals and sign-ins that the owner had not asked for.
 
 ### Added

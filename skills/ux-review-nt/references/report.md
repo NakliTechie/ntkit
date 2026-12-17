@@ -14,6 +14,7 @@ Per ATTEST, in this order:
 2. **The newcomer journey**: the Phase 2 narrative, friction flagged inline, timestamps into the recording.
 3. **Findings**: ranked `C/H/M/L`, each tied to a beat, with fix and tag, marked scripted walk or flail.
 4. **The flail**: budget spent (interactions and minutes), yield, or the skip reason.
+4a. **Friction stack**: every step the journey made the newcomer take that is not their own work: a sign-in, pairing, code, approval, permission prompt, key, licence or confirm. One numbered line each, with its beat, under a `## Friction stack` heading. Rank any step that blocks first value among the findings like any other. Do not read `plan/assumptions.md` here: `/replan-nt` matches each step to the rule that requires it, which keeps this walk cold.
 5. **IA map + proposed re-grouping**: current tree vs the task-grouped version.
 6. **Ideal first-run sequence**.
 7. **Objective audit**: Lighthouse scores and top failing audits, the native a11y result, or the CLI/TUI checklist, labelled score or checklist.

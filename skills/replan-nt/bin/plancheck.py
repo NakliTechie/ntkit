@@ -6,7 +6,8 @@ It compares provenance tags in the derived files against the records that exist,
 checks that a quoted tag's words really appear in the record it names, and compares
 `## Impact` declarations in the records against the derived items that cite them.
 It also checks that each `[at: ...]` pointer on an item still resolves: a file and line in
-the repo, a commit, or a session transcript.
+the repo, a commit, or a session transcript. When `plan/assumptions.md` exists it checks each
+entry's shape and lists the entries due for the owner's review (MEMORY.md §9).
 
 Contract: MEMORY.md.  Exit 0 clean · 1 divergence · 2 could not run.
 """
@@ -65,12 +66,24 @@ FIX = {
     "ghost": "a record declares an `add` impact and no derived item cites it. Add the item with [from: <record>], or change the impact line to `none`.",
     "misquote": "the quoted words are not in the named record. Quote words that appear there, or drop the quote.",
     "dangling": "the [at:] pointer names a file, line or commit that is not in the repo. Point at where the thing is now, or drop the pointer.",
+    "assumption": "an assumptions.md entry lacks a part MEMORY.md \u00a79 requires. Give it `source: SAID|INFERRED <date>`, a `goal:` and a `status:`, and a unique A<n> id.",
 }
+
+# plan/assumptions.md (MEMORY.md §9): one entry per rule that constrains design.
+ASSUMPTIONS = "assumptions.md"
+ENTRY = re.compile(r"^##\s+(?P<id>A\d+)\b\s*(?:[\u00b7:-]\s*(?P<title>.*))?$")
+FIELD = re.compile(r"^\s*[-*]\s+(?P<key>source|goal|scope|status|cost):\s*(?P<val>.*?)\s*$", re.IGNORECASE)
+SOURCE = re.compile(r"^(?P<kind>SAID|INFERRED)\s+(?P<date>\d{4}-\d{2}-\d{2})\b")
+STATUS = re.compile(r"^(?:(?P<prov>provisional)|(?P<state>confirmed|retired) (?P<date>\d{4}-\d{2}-\d{2})"
+                    r"|narrowed (?P<ndate>\d{4}-\d{2}-\d{2}) by (?P<by>A\d+))$")
+NO_GOAL = "?"       # an owner rule whose reason is not yet known: valid, and due for review
+REVIEW_DAYS = 14    # a provisional entry older than this goes to the owner
+REVIEW_COSTS = 3    # so does a live entry with this many cost lines
 
 
 @dataclass
 class Finding:
-    kind: str          # orphan | ghost | misquote | dangling | untagged | unreachable
+    kind: str          # orphan | ghost | misquote | dangling | assumption | untagged | unreachable | review
     where: str         # file:line, or file:line,line,... for a ghost that names candidates
     detail: str
     missing: int = 1   # a ghost: how many of its add lines have no citing item
@@ -404,11 +417,100 @@ def scan_impacts(plan: Plan) -> None:
                 f"add's words in its tag to pin it", missing=missing))
 
 
-def run(root: Path, since: str | None, repo: Path | None = None) -> Plan:
+def scan_assumptions(plan: Plan, today: str) -> None:
+    """Shape of every plan/assumptions.md entry, and which ones are due for review (MEMORY.md §9)."""
+    path = plan.root / ASSUMPTIONS
+    if not path.is_file():
+        return
+    from datetime import date
+
+    def valid(d: str | None) -> bool:
+        try:
+            date.fromisoformat(d or "")
+            return True
+        except ValueError:
+            return False
+
+    entries: list[dict] = []
+    for i, line in enumerate(path.read_text(errors="replace").splitlines(), 1):
+        if line.startswith("## "):
+            m = ENTRY.match(line)
+            if not m:   # every section of the register is an entry; anything else hides one
+                plan.findings.append(Finding("assumption", f"{ASSUMPTIONS}:{i}",
+                                             f"heading is not `## A<n> \u00b7 <title>`: {line[3:60]}"))
+                entries.append({"id": None})
+                continue
+            entries.append({"id": m.group("id"), "line": i, "title": (m.group("title") or "").strip(),
+                            "source": None, "goal": None, "status": None, "costs": 0})
+            continue
+        f = FIELD.match(line)
+        if not f or not entries or entries[-1].get("id") is None:
+            continue
+        key, val = f.group("key").lower(), f.group("val")
+        e = entries[-1]
+        if key == "cost":
+            e["costs"] += 1
+        elif key in ("source", "goal", "status"):
+            if e[key] is not None:
+                e.setdefault("dupes", []).append(key)
+            else:
+                e[key] = val
+        scan_pointers(plan, f"{ASSUMPTIONS}:{i}", line)
+    entries = [e for e in entries if e.get("id")]
+    plan.counts["assumptions"] = len(entries)
+    ids = {e["id"] for e in entries}
+    seen: dict[str, int] = {}
+    for e in entries:
+        where = f"{ASSUMPTIONS}:{e['line']}"
+        problems = []
+        if e["id"] in seen:
+            problems.append(f"repeats the id of line {seen[e['id']]}")
+        seen.setdefault(e["id"], e["line"])
+        for key in sorted(set(e.get("dupes", []))):
+            problems.append(f"has two {key} lines")
+        src = SOURCE.match(e["source"] or "")
+        if not src:
+            problems.append("source is not `SAID <date> ...` or `INFERRED <date> ...`")
+        elif not valid(src.group("date")):
+            problems.append(f"source date {src.group('date')} is not a calendar date")
+        if not (e["goal"] or "").strip():
+            problems.append("no goal (write `goal: ?` when the reason is not known yet)")
+        st = STATUS.match((e["status"] or "").strip())
+        if not st:
+            problems.append("status is not `provisional`, `confirmed <date>`, `narrowed <date> by A<n>` or `retired <date>`")
+        else:
+            d = st.group("date") or st.group("ndate")
+            if d and not valid(d):
+                problems.append(f"status date {d} is not a calendar date")
+            if st.group("by") and st.group("by") not in ids:
+                problems.append(f"narrowed by {st.group('by')}, which is not in the register")
+            if st.group("prov") and src and src.group("kind") == "SAID":
+                problems.append("a SAID entry is never provisional")
+        if problems:
+            plan.findings.append(Finding("assumption", where, f"{e['id']}: " + "; ".join(problems)))
+            continue
+        if st.group("state") == "retired":
+            continue
+        why = []
+        if st.group("prov"):
+            age = (date.fromisoformat(today) - date.fromisoformat(src.group("date"))).days
+            if age > REVIEW_DAYS:
+                why.append(f"provisional for {age} days")
+        if e["goal"].strip() == NO_GOAL:
+            why.append("goal not given")
+        if e["costs"] >= REVIEW_COSTS:
+            why.append(f"{e['costs']} cost lines")
+        if why:
+            plan.findings.append(Finding("review", where, f"{e['id']} {e['title'][:60]}: " + ", ".join(why)))
+
+
+def run(root: Path, since: str | None, repo: Path | None = None, today: str | None = None) -> Plan:
+    from datetime import date
     plan = Plan(root=root, repo=repo)
     collect_records(plan, since)
     scan_derived(plan, since)
     scan_impacts(plan)
+    scan_assumptions(plan, today or date.today().isoformat())
     return plan
 
 
@@ -417,6 +519,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("path", nargs="?", default=".", help="repo root or its plan/ folder (default: .)")
     ap.add_argument("--since", metavar="YYYY-MM-DD", help="ignore records dated before this")
     ap.add_argument("--json", action="store_true", dest="as_json", help="machine-readable output")
+    ap.add_argument("--today", metavar="YYYY-MM-DD", help=argparse.SUPPRESS)   # fixes the date for tests
     args = ap.parse_args(argv)
 
     given = Path(args.path).expanduser().absolute()
@@ -427,8 +530,16 @@ def main(argv: list[str] | None = None) -> int:
         print(f"plancheck: no plan/ folder at {root}", file=sys.stderr)
         return 2
 
-    plan = run(root, args.since, repo)
-    hard = [f for f in plan.findings if f.kind in ("orphan", "ghost", "misquote", "dangling")]
+    if args.today:
+        from datetime import date
+        try:
+            date.fromisoformat(args.today)
+        except ValueError:
+            print(f"plancheck: --today {args.today} is not a date", file=sys.stderr)
+            return 2
+    plan = run(root, args.since, repo, args.today)
+    hard = [f for f in plan.findings if f.kind in ("orphan", "ghost", "misquote", "dangling", "assumption")]
+    due = [f for f in plan.findings if f.kind == "review"]
     info = [f for f in plan.findings if f.kind == "untagged"]
     away = [f for f in plan.findings if f.kind == "unreachable"]
 
@@ -450,14 +561,19 @@ def main(argv: list[str] | None = None) -> int:
         ghosts = sum(f.missing for f in hard if f.kind == "ghost")   # add lines with no item
         misquotes = sum(1 for f in hard if f.kind == "misquote")
         dangling = sum(1 for f in hard if f.kind == "dangling")
+        shapes = sum(1 for f in hard if f.kind == "assumption")
         print(f"Replay: {orphans} orphan(s) / {ghosts} ghost(s) / {misquotes} misquote(s)"
-              f" / {dangling} dangling pointer(s)")
+              f" / {dangling} dangling pointer(s)" + (f" / {shapes} malformed assumption(s)" if shapes else ""))
         for f in hard:
             print(f"  {f.kind:7} {f.where:28} {f.detail}")
         for kind in sorted({f.kind for f in hard}):
             print(f"  fix {kind}: {FIX[kind]}")
     if info:
         print(f"  untagged: {len(info)} item(s) with no provenance (treated as hand-written)")
+    if "assumptions" in c:
+        print(f"  assumptions: {c['assumptions']} entries, {len(due)} due for the owner's review")
+        for f in due:
+            print(f"  review  {f.where:28} {f.detail}")
     for f in away:
         print(f"  unreachable here: {f.where} {f.detail}")
     return 1 if hard else 0

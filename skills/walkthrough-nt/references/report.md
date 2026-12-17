@@ -7,6 +7,7 @@
 3. **Issues** by ID, Critical → High → Medium → Low. Each: role · journey step · symptom · root cause · the action index it replays from · then **FIXED: `path:line` + verification evidence** or **DEFERRED: why + what unblocks** (`→ /decide-nt`). Mark each as scripted walk or chaos leg.
 3b. **Chaos leg**: budget spent (actions and minutes, per role), yield, and the **unreproduced** list, each with its action prefix, counted separately from findings. If skipped, the reason.
 4. **Cross-role / authz findings**: privilege leaks and guards that held.
+4a. **Friction stack per role**: every sign-in, pairing, code, approval, permission prompt or confirm each role met, numbered, under a `## Friction stack` heading, each tagged with the `plan/assumptions.md` entry that requires it ([MEMORY.md §9](https://github.com/NakliTechie/ntkit/blob/main/MEMORY.md#9-assumptions)). A step no entry requires is a DEFERRED Medium (`→ /decide-nt`), never removed here: removing a gate is a product call. A step on a `provisional` entry is marked. Under `## Assumption costs`, one line per tagged step: `- A<n> cost: <date> <step> (<role>)`; `/replan-nt` appends them to the register.
 5. **Verification reality**: what the browser could and couldn't exercise, and what was stubbed.
 6. **Progress log**: one dated entry, `- YYYY-MM-DD: walkthrough complete — N roles, M journeys; X fixed, Y deferred; chaos N actions, Z found.`
 

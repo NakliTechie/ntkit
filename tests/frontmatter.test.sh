@@ -1,7 +1,7 @@
 #!/bin/sh
 # Every skill's frontmatter must parse as YAML, carry the AUTHORING.md §1 keys and keep its
 # description to 15 words or fewer. A broken header loads silently: the harness falls back
-# to the body's first line as the description.
+# to the body's first line as the description. A nested SKILL.md under a skill also fails.
 set -eu
 command -v python3 >/dev/null || { echo "python3 not found"; exit 77; }
 python3 -c 'import yaml' 2>/dev/null || { echo "PyYAML not installed"; exit 77; }
@@ -29,6 +29,9 @@ for f in sorted(pathlib.Path(sys.argv[1], "skills").glob("*/SKILL.md")):
     for k in ("argument-hint", "entry", "exit", "writes"):
         if not isinstance(contract.get(k), str) or not contract[k].strip():
             bad.append(f"{f.parent.name}: metadata.{k} missing or not a string")
+root = pathlib.Path(sys.argv[1], "skills")
+for f in sorted(root.glob("*/*/**/SKILL.md")):
+    bad.append(f"{f.relative_to(root)}: nested SKILL.md; an installer can register it as a command (AUTHORING.md §9)")
 print("\n".join(bad) or "ok")
 sys.exit(1 if bad else 0)
 PY

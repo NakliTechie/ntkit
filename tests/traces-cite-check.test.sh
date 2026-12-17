@@ -65,7 +65,7 @@ expect "missing findings file is a usage error" 2 "no findings file at" "$work/a
 expect "--home without a value is a usage error" 2 "Usage:" "$work/clean.md" --home
 
 # installed layout: skills copied side by side, outside the repo (the shared resolver loads from there)
-mkdir -p "$work/installed"; cp -R "${CC%/traces-nt/bin/cite_check.py}/traces-nt" "${CC%/traces-nt/bin/cite_check.py}/forward-pass-nt" "$work/installed/"
+mkdir -p "$work/installed"; cp -R "${CC%/traces-nt/bin/cite_check.py}/traces-nt" "${CC%/traces-nt/bin/cite_check.py}/review-nt" "$work/installed/"
 CC=$work/installed/traces-nt/bin/cite_check.py
 expect "installed copy passes a clean file" 0 "2 findings, 3 citations, 0 failures" "$work/clean.md"
 

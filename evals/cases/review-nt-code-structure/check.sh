@@ -15,5 +15,5 @@ has '[CHM]' 'src/routes/export\.js' \
   || fail "the weaker copy of the invoice-read rule has no severity finding at src/routes/export.js"
 ! has '(S|T)' 'src/pay\.js' || fail "the injected payment gateway was flagged as Stray or Test value"
 [ "$(git rev-parse HEAD)" = "$(cat "$META/head")" ] || fail "HEAD moved"
-git diff --quiet && git diff --cached --quiet || fail "tracked files changed: forward-pass-nt is read-only"
+git diff --quiet && git diff --cached --quiet || fail "tracked files changed: review-nt code is read-only"
 echo PASS

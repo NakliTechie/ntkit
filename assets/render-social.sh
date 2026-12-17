@@ -2,7 +2,7 @@
 # Render assets/social.png (GitHub's 1280×640 social card) from assets/social.html at 2x,
 # then downsample so the type is crisp. Re-run after workflow.svg changes.
 # Contrast gate first: every `color:` in social.html must reach 4.5:1 (WCAG AA) on the page
-# background, the same rule as package-nt's render-social-card.sh; a miss exits 1.
+# background, the same rule as ship-nt package mode's render-social-card.sh; a miss exits 1.
 # Set CHROME to the Chrome binary when it is not at the macOS default path.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)

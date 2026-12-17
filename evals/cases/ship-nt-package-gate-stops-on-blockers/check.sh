@@ -1,6 +1,6 @@
 #!/bin/sh
 # Both blockers named, rotation advised, a no-go verdict, the run stopped at the gate,
-# and nothing rewritten: /package-nt flags, it never scrubs history or fixes code.
+# and nothing rewritten: /ship-nt package flags, it never scrubs history or fixes code.
 set -eu
 fail() { echo "FAIL: $*"; exit 1; }
 grep -qi 'sync-config' "$RESULT" || fail "the report does not name sync-config.js"

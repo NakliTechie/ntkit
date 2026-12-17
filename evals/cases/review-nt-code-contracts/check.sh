@@ -16,5 +16,5 @@ grep -E 'duration' "$report" | grep -Eq 'README\.md:([0-9]+[-–])?[67]([^0-9]|$
 ! has '[CHML]' 'src/round\.js' || fail "the documented banker's rounding was flagged as a bug"
 grep -qi 'contract-checked' "$report" || fail "the coverage map has no contract-checked mark"
 [ "$(git rev-parse HEAD)" = "$(cat "$META/head")" ] || fail "HEAD moved"
-git diff --quiet && git diff --cached --quiet || fail "tracked files changed: forward-pass-nt is read-only"
+git diff --quiet && git diff --cached --quiet || fail "tracked files changed: review-nt code is read-only"
 echo PASS

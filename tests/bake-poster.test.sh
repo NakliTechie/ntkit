@@ -2,7 +2,7 @@
 # bake-poster.sh puts the chosen frame at frame 0 and changes nothing else.
 set -eu
 command -v ffmpeg >/dev/null && ffmpeg -version >/dev/null 2>&1 || { echo "ffmpeg missing or broken"; exit 77; }
-bake=$(cd "$(dirname "$0")/.." && pwd)/skills/package-nt/references/bake-poster.sh
+bake=$(cd "$(dirname "$0")/.." && pwd)/skills/ship-nt/modes/package/references/bake-poster.sh
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT; cd "$tmp"
 fail() { echo "FAIL: $*"; exit 1; }
 ssim() {  # SSIM of frame $2 of video $1 against image $3

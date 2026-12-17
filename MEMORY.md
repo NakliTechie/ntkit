@@ -54,7 +54,7 @@ contract; everything else follows from it.
 
 | Kind | Files | Rule |
 |---|---|---|
-| **Record** | `soc.md` · `<type>-<date>.md` reports · `research/` reports · `<date>-summary.md` · `lab/<slug>/journal.md` · `history.md` `## Log` · `_archive/` | Append-only. Once written, an entry is never edited or deleted. A dead end is recorded exactly like a success. |
+| **Record** | `soc.md` · `<type>-<date>.md` reports · `research/` reports · `<date>-summary.md` · `lab/<slug>/journal.md` · `history.md` `## Log` · `assumptions.md` (§9) · `_archive/` | Append-only. Once written, an entry is never edited or deleted. A dead end is recorded exactly like a success. |
 | **Derived** | `pending.md` · `workplan.md` · `history.md` `## Decisions` · `history.md` `## Dead ends` · `standing.md` (optional, §7) | A projection over the record. Rewritten wholesale by the reconcile pass, and by nothing else. |
 
 Outside both kinds: `failures.md`, one line per failed command shape, derived from the
@@ -194,8 +194,10 @@ the derived files. It is mechanical, it never calls a model, and it never edits 
 | **ghost** | A record `## Impact` line whose target has no matching derived item. Work was done and silently dropped. |
 | **misquote** | A quoted tag whose words are not in the record it names. The item claims something its source does not say. |
 | **dangling** | An `[at:]` pointer that names a file, line or commit the repo no longer has. The item points at something that moved. |
+| **assumption** | An `assumptions.md` entry with no `SAID`/`INFERRED` source and date, no goal, no valid status, or a repeated id (§9). A rule nobody can trace. |
 | **untagged** | A derived item with no provenance tag. Reported as info, never as failure — this is the legacy case and the hand-written case. |
 | **unreachable** | An `[at: session:<id>]` whose transcript is not on this machine, or a commit pointer outside a git repo. Reported as info, because transcripts are local. |
+| **review** | An `assumptions.md` entry provisional for more than 14 days, or still live with 3 or more cost lines (§9). Reported as info: it goes to the owner, it does not fail the check. |
 
 ```
 plancheck            # exit 0 clean · 1 divergence found · 2 could not run
@@ -260,3 +262,51 @@ included, and dates each hit from its entry, its `### YYYY-MM-DD` heading or its
 name. `--since`, `--until` and `--chrono` narrow it. It needs no vault, reads only, and
 builds its index in memory each run. Without scholia, `rg -n <terms> plan/` does the same
 job without ranking or dates.
+
+## 9. Assumptions
+
+Over a project, two kinds of statement turn into rules that bind every later change: what the
+owner **said**, and what an agent **inferred** from it. Kept in the same files with the same
+force, an inferred rule borrows the owner's authority, loses its reason, and widens with each
+feature that obeys it. `plan/assumptions.md` keeps every rule that constrains design (security,
+data location, devices, sign-in, platforms, defaults that shape the product) with its source,
+its goal and what it has cost.
+
+```markdown
+## A4 · Connector sign-ins are never copied between devices
+- source: INFERRED 2026-12-04 from A3, in the mirror design [at: docs/mirror.md:40]
+- goal: limit what one stolen device exposes
+- scope: connector tokens; not settings
+- status: provisional
+- cost: 2026-12-04 every connector signed in again on each computer and phone
+- cost: 2026-12-09 phone mail is a separate sign-in
+```
+
+- **source** is `SAID <date> "<the owner's words>"` or `INFERRED <date> <from what, where>`. A
+  rule the owner chose from options an agent framed is `SAID`, with the option's words.
+- **goal** is the reason the rule exists. **The goal binds, the wording does not:** when obeying
+  the wording would work against the goal, or against a higher goal the owner stated, the agent
+  raises it as a decision. It neither complies silently nor overrides silently.
+- **scope** is what the rule was meant to cover. Applying it beyond its scope is a new inferred
+  entry, not the old one.
+- **status** is `provisional` (an inferred entry the owner has not confirmed), `confirmed <date>`,
+  `narrowed <date> by A<n>` or `retired <date>`. A `SAID` entry starts confirmed.
+- **cost** lines name each sign-in, pairing step, code, approval, prompt, extra service or
+  workaround the rule forced, dated, with a pointer where there is one.
+
+Who writes what. The file is a record (§1), with two exceptions to W2, both appends or flips:
+
+- **Any agent** appends a new entry, `INFERRED` and `provisional`, whenever it writes a design
+  constraint into a design doc, spec, `AGENTS.md` or code comment that no entry already covers;
+  and appends a `cost:` line whenever a rule forces work or a user-facing step.
+- **Only the owner** moves `status:` (through `/decide-nt` or by hand, W1). Narrowing an entry
+  is a new entry with its own scope, and the old one's status names it.
+- A provisional entry may guide work, but a change that adds a step, prompt or sign-in for the
+  person on a provisional entry stops and asks the owner first.
+- Other files keep their wording and point at the entry id, so one register serves every reader.
+
+`plancheck` validates the shape and reports entries **due for review**: provisional for more than
+14 days, or live with 3 or more cost lines. `/replan-nt` puts each due entry to the owner as keep,
+narrow or retire; `/resume-nt` names them in the brief. No `assumptions.md`, no change: the file
+is created by the first entry, and nothing else depends on it.
+

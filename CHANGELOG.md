@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+Adds an assumption register: rules that constrain design now record whether the owner said them or an agent inferred them, the goal each serves, and what each has cost. Prompted by a product where agent-inferred privacy rules stacked device approvals and sign-ins that the owner had not asked for.
+
+### Added
+
+- `MEMORY.md` §9 and `plan/assumptions.md`: one entry per design rule with `source: SAID|INFERRED <date>`, `goal`, `scope`, `status` (provisional, confirmed, narrowed, retired) and dated `cost:` lines. The goal binds, the wording does not. Any agent appends inferred entries and cost lines; only the owner moves a status. Work that adds a user-facing step on a provisional entry asks first.
+- `plancheck`: validates register entries (exit 1 on a missing source, date, goal or status, or a repeated id) and reports entries due for review: provisional over 14 days, or live with 3 or more cost lines.
+- `/decide-nt`: a decision that states a rule also writes a `SAID` entry, asking for its goal when none is given; `confirm A<n>`, `narrow A<n>` and `retire A<n>` move an entry's status.
+- `/replan-nt` turns each due entry into a keep, narrow or retire question; `/resume-nt` names provisional and due entries in the brief; `/scaffold-nt` seeds the register from the handoff's constraints and marks doctrine-derived ones as inferred.
+- `/ux-review-nt` and `/walkthrough-nt` report a friction stack: every sign-in, pairing step, code, approval or prompt a person meets, tagged with the entry that requires it. A step no entry requires is a finding.
+
 ## [3.0.0] — 2026-12-17
 
 Separates the score a loop climbs on from the score a claim rests on. Prompted by a project whose agent tuned on its locked test set for two days under a "monotonic hill-climb ratchet" design: on 540 unseen examples its reported lead over the baseline vanished.

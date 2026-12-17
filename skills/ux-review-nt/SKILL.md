@@ -6,7 +6,7 @@ metadata:
   argument-hint: "[area to focus, e.g. first-run | settings | nav] [surface: web|cli|tui|native — auto-detected if omitted]"
   entry: "app boots; state wipeable to cold-start"
   exit: "`plan/ux-review-<date>.md` exists with a `## Workplan` and a `## Impact` section, and records the invariant set and the flail run or its skip reason; `git status --short` is unchanged by the run (read-only)"
-  writes: "plan/ux-review-<date>.md, plan/ux-review-<date>-run/ (recording + beat log)"
+  writes: "plan/ux-review-<date>.md, plan/ux-review-<date>-run/ (recording + beat log), plan/assumptions.md (cost lines only)"
 ---
 
 Review the app **as a cold first-time user**, the person who wasn't there when each feature was bolted on, and report where the build-order accretion of nav, setup, settings and first-run trips them.

@@ -247,4 +247,64 @@ printf '# Pending\n## Now\n- [ ] A  [from: 2026-09-10-summary] [at: src/db.py:1]
 expect "pointers resolve through a symlinked plan/" 0 "1 pointers" "$pt"
 unset NT_TRANSCRIPTS
 
+# 15. plan/assumptions.md (MEMORY.md §9): a well-formed register is clean and counted; a missing
+# goal, a bad source, a bad status or a repeated id is malformed (exit 1); a provisional entry past
+# 14 days and a live entry with 3 cost lines are due for review (info, exit 0); retired ones are not.
+as="$work/assume"; base "$as"
+printf '# Pending\n## Now\n- [ ] Flip the trigram flag on for everyone  [from: 2026-09-10-summary]\n' >"$as/plan/pending.md"
+cat >"$as/plan/assumptions.md" <<'EOF'
+# Assumptions
+
+## A1 · Mail tokens stay on the person's computer
+- source: SAID 2026-09-01 "each person signs in on their computer"
+- goal: no server holds every mailbox
+- scope: mail and connector tokens
+- status: confirmed 2026-09-01
+- cost: 2026-09-05 a second sign-in on each new computer
+
+## A2 · Secrets are never copied between devices
+- source: INFERRED 2026-09-10 from A1, in the mirror design
+- goal: limit what one stolen device exposes
+- status: provisional
+EOF
+expect "a well-formed register is clean" 0 "assumptions: 2 entries, 0 due" "$as" --today 2026-09-20
+expect "a provisional entry past 14 days is due" 0 "A2 Secrets are never copied between devices: provisional for 16 days" "$as" --today 2026-09-26
+cat >>"$as/plan/assumptions.md" <<'EOF'
+- cost: 2026-09-11 Google sign-in on every computer
+- cost: 2026-09-12 Slack sign-in on every computer
+- cost: 2026-09-13 phone mail is a separate sign-in
+
+## A3 · Codes last 15 minutes
+- source: INFERRED 2026-09-02 in the pairing design
+- goal: limit the window for a stolen code
+- status: retired 2026-09-15
+EOF
+expect "three cost lines make an entry due" 0 "A2 Secrets are never copied between devices: 3 cost lines" "$as" --today 2026-09-20
+reject "a retired entry is never due" "A3" "$as" --today 2026-12-01
+cat >>"$as/plan/assumptions.md" <<'EOF'
+
+## A4 · Nobody wrote why
+- source: someone said it
+- status: maybe
+
+## A1 · A repeated id
+- source: SAID 2026-09-03 "again"
+- goal: none given
+- status: confirmed
+EOF
+expect "a bad source is malformed" 1 'source is not `SAID <date> ...`' "$as" --today 2026-09-20
+expect "a missing goal is malformed" 1 "; no goal;" "$as" --today 2026-09-20
+expect "a bad status is malformed" 1 "status is not provisional, confirmed, narrowed or retired" "$as" --today 2026-09-20
+expect "a repeated id is malformed" 1 "A1: repeats the id of line 3" "$as" --today 2026-09-20
+expect "the summary counts malformed entries" 1 "2 malformed assumption(s)" "$as" --today 2026-09-20
+cat >"$as/plan/assumptions.md" <<'EOF'
+## A1 · Points at a missing design
+- source: INFERRED 2026-09-10 in the design [at: docs/gone.md]
+- goal: g
+- status: provisional
+EOF
+expect "an assumption's pointer is checked" 1 "no file docs/gone.md" "$as" --today 2026-09-12
+rm "$as/plan/assumptions.md"
+reject "no register, no assumptions line" "assumptions:" "$as"
+
 [ "$bad" -eq 0 ] && echo ok

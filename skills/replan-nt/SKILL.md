@@ -101,10 +101,14 @@ It compares provenance tags, quoted tags and `## Impact` declarations against th
 - **ghost** — a record declaring an `add` impact that no derived item cites.
 - **misquote** — a quoted tag whose words are not in the record it names.
 - **untagged** — an item with no provenance. Info, never failure.
+- **assumption** — a malformed `assumptions.md` entry (no source and date, no goal, bad status, repeated id).
+- **review** — an `assumptions.md` entry due for the owner: provisional over 14 days, or live with 3 or more cost lines. Info.
 
 If the script is not available, fall back to reading: replay the rebuilt `## Decisions` + `## Log` in order and ask of each item now in `pending.md` whether the log explains how it got there. Say which mode you used.
 
 **Don't fix silently.** Report the result in the Step 7 summary (`Replay: clean` or `Replay: N orphans / M ghosts / K misquotes / D dangling pointers — <one line each>`) and fold the obvious ones back: an orphan gets a dated log line, a ghost gets parked or explicitly closed, a misquote gets its item reworded to what the record says (or its quote corrected, if the item was right and the quote careless), and a dangling pointer is moved to where the thing is now, or dropped.
+
+**Due assumptions go to the owner.** Each `review` finding becomes one item under `pending.md` `## Open questions`: `- A<n> <title>: keep, narrow or retire? <why it is due>; goal: <its goal>  [from: assumptions "<its title>"]`. Never flip an entry's status yourself; the owner does that through `/decide-nt` ([MEMORY.md §9](https://github.com/NakliTechie/ntkit/blob/main/MEMORY.md#9-assumptions)).
 
 ## Step 4.6: Tag provenance
 
@@ -143,6 +147,7 @@ workplan.md: <N> chunks, top chunk = "<title>"
 [if standing.md exists:] standing.md: <N> questions refreshed
 Archived to plan/_archive/: <count> files
 Replay: <clean | N orphans / M ghosts / K misquotes — one line each>
+[if assumptions.md exists:] Assumptions: <N> entries, <D> due for review (now in Open questions)
 
 Preserved untouched: <list of named design docs, or "none">
 ```

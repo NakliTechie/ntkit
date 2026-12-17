@@ -5,7 +5,7 @@
 # script tests are tests/run.sh.
 #
 # Usage:  evals/run.sh [--runs N] [--without PATH] [--dry-run] [case-glob]
-#   evals/run.sh 'package-nt-*'                       one run per case
+#   evals/run.sh 'ship-nt-*'                          one run per case
 #   evals/run.sh --runs 3 'research-nt-*'             three runs per case, pass rate each
 #   evals/run.sh --runs 5 --without skills/x/references/y.md 'x-*'
 #   evals/run.sh --runs 5 --without rule-off.patch 'x-*'

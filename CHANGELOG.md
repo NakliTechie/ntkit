@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+Consolidates the kit from 25 commands to 15. Fewer names are easier to remember and cost less description budget in every session. Usage over the prior 60 days showed `/soc-nt` 7 uses, `/fleet-nt` 0, `/reclaim-nt` 7, `/demo-nt` 5 and `/supervise-nt` 0 (agents called its script directly).
+
+### Breaking
+
+- `/soc-nt` is removed. Models now log mid-stream in their own records. An existing `plan/soc.md` is legacy and read-only: `/replan-nt` still folds it and plancheck still reads it, but no command writes one.
+- `/release-nt` → `/ship-nt release`; `/package-nt` → `/ship-nt package`; `/package-nt legal` → `/ship-nt legal`. The new `/ship-nt` router keeps each mode's stop-lines: a release pushes and tags only after you confirm, and package never posts.
+- `/forward-pass-nt` → `/review-nt code`; `/ux-review-nt` → `/review-nt ux`; `/walkthrough-nt` → `/review-nt walk` (and `map` → `/review-nt walk map`); `/live-check-nt` → `/review-nt live`; `/harden-nt` → `/review-nt harden`. Report file names are unchanged (`plan/forward-pass-<date>.md`, `plan/ux-review-<date>.md`, `plan/walkthrough-<date>.md` and the rest).
+- `/fleet-nt` → `/autopilot-nt fleet`; `/reclaim-nt` → `/tidy-nt project` (still read-only, still writes `plan/reclaim-<date>.md`); `/demo-nt` → `/guide-nt demo`; `/supervise-nt` → `/notify-nt supervise`, with its script now at `skills/notify-nt/bin/supervise.sh` (autopilot fleet, lab and research call it there).
+- Script paths moved with their modes: `skills/review-nt/modes/code/bin/cite-check.py`, `skills/ship-nt/modes/package/references/` (social card, poster, video checks and the vendored brag). Delete the old installed skill folders after upgrading, or the old commands stay registered.
+
+### Changed
+
+- AUTHORING §9 describes mode routers: `modes/<mode>.md` with its own mode contract, never a nested `SKILL.md`. `tests/frontmatter.test.sh` fails on a nested `SKILL.md`.
+- Eval cases renamed to match: `review-nt-code-contracts`, `review-nt-code-structure`, `review-nt-walk-map-needs-feature-map`, `ship-nt-package-gate-stops-on-blockers`, `autopilot-nt-fleet-triage-only`, `guide-nt-demo-host-needs-named-zone`.
+
 ## [3.1.0] — 2026-12-17
 
 Adds an assumption register: rules that constrain design now record whether the owner said them or an agent inferred them, the goal each serves, and what each has cost. Prompted by a product where agent-inferred privacy rules stacked device approvals and sign-ins that the owner had not asked for.

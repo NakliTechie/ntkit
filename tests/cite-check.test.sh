@@ -4,7 +4,7 @@
 # it must ignore (URLs, host:port, times, markdown link text). No model calls.
 set -eu
 command -v python3 >/dev/null || { echo "python3 not found"; exit 77; }
-CC=$(cd "$(dirname "$0")/.." && pwd)/skills/forward-pass-nt/bin/cite-check.py
+CC=$(cd "$(dirname "$0")/.." && pwd)/skills/review-nt/modes/code/bin/cite-check.py
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 bad=0
 expect() { # expect <description> <exit code> <substring> <report>

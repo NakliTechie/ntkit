@@ -4,7 +4,7 @@
 set -eu
 command -v ffmpeg >/dev/null && ffmpeg -version >/dev/null 2>&1 || { echo "ffmpeg missing or broken"; exit 77; }
 command -v python3 >/dev/null || { echo "python3 not found"; exit 77; }
-check=$(cd "$(dirname "$0")/.." && pwd)/skills/package-nt/references/check-video.py
+check=$(cd "$(dirname "$0")/.." && pwd)/skills/ship-nt/modes/package/references/check-video.py
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT; cd "$tmp"
 fail() { echo "FAIL: $*"; cat out 2>/dev/null; exit 1; }
 rcof() { rc=0; python3 "$check" "$@" >out 2>&1 || rc=$?; echo "$rc"; }

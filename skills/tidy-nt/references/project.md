@@ -1,0 +1,128 @@
+**Mode contract** (`/tidy-nt project`)
+
+- Invocation: `/tidy-nt project [path, default current repo | apply <id>]`
+- Entry: a repo or directory that has accumulated build outputs, downloads, or model files
+- Exit: ranked reclaim-workplan written; nothing deleted without an explicit per-item `apply`
+- Writes: plan/reclaim-<date>.md; moves to the Trash only on explicit `apply <id>`, logged with bytes moved
+- Tools: Bash Glob Grep Read Write
+
+Find large artifacts `.gitignore` hides from git but not from disk. A
+deterministic scanner sorts them into two tiers: *regenerable* (build output,
+`node_modules`, caches) that a tool writes again, and *judge* (weights,
+worktrees, old archives, stale experiments) that might be someone's only copy.
+Judgment goes only to the judge tier, which this skill proposes and never assumes.
+
+**READ-ONLY by default.** Finds, ranks, and writes a workplan. Removes nothing
+without a per-item `apply <id>` naming the exact finding, and then only to the
+Trash, through disktree's removal guards.
+
+Input: a path to scope the sweep (default: current repo root). `apply
+<id>` trashes exactly the finding with that ID from the most recent
+`plan/reclaim-*.md` in this repo — nothing else, no bulk apply.
+
+## Phase 0 — The scanner
+
+The sweep runs on **`disktree-cli`**, the headless side of disktree. It
+measures what deleting gives back and removes only through tested guards, and
+only to the trash.
+
+```bash
+command -v disktree-cli || cargo install --git https://github.com/NakliTechie/disktree disktree-cli --root ~/.local
+```
+
+No cargo and no binary (a bare cloud box): fall back to the `find` sweep in
+`references/find-fallback.md` and say in the report that the scan ran without
+disktree.
+
+## Phase 1 — Scan
+
+```bash
+STORE=()
+[ -d "$HOME/Models" ] && STORE=(--store "$HOME/Models")   # this user's canonical weight store
+disktree-cli scan "$TARGET" "${STORE[@]}" --limit 200 > /tmp/reclaim-scan.json
+```
+
+The JSON carries `totals`, `space.available`, and `findings[]`, largest
+first. Each finding has a `path`, `bytes`, `modified_days`, a `kind`, and a
+**`tier`**:
+
+| kind | tier | what it is |
+|---|---|---|
+| `reclaimable` (`reason`: build output, reinstallable, regenerable, package store, …) | `regenerable` | a tool or a build writes it again |
+| `worktrees` (+ `checkouts[].git`) | `judge` | agent worktrees, each with changes / stashes / unpushed |
+| `stale_experiments` | `judge` | experiment dirs untouched 30+ days |
+| `weights` (+ `copies_in_store`, `copies[]`) | `judge` | a directory holding model weight files |
+| `stale_archive` (+ `days`) | `judge` | an archive or disk image untouched 30+ days |
+
+**File-count pass.** Size alone misses a flood of tiny files. After the scan, count files per top-level directory (excluding `.git`, `node_modules`, `.venv`, `.build`) with `find <dir> -type f | wc -l`. Add a `judge`-tier finding of kind `file_flood` for any directory over 20,000 files, whatever its size, and rank it with the weights. These come from test, eval and diagnostic runs (SUBSTANCE.md §3.9); name the generating script in the finding when git history shows one.
+
+Findings never nest, and anything under `--store` is left out: the store is
+kept on purpose. Findings under 64 MB are not listed.
+
+## Phase 2 — Judge only the `judge` tier
+
+The `regenerable` tier needs no judgment beyond one check: if the path is
+**git-tracked** (`git -C "$TARGET" ls-files --error-unmatch <path>`), drop
+it. `marketing/` and `brag-output*/` (`/ship-nt package` output) belong to this tier even when the scanner lists them as something else, unless an open item in `plan/` names them. Everything else in that tier goes in the report as **Regenerable**,
+with its `reason`.
+
+Spend the judgment on the `judge` tier. Check, strongest signal first:
+
+- **Copy in the store** — a `weights` finding with `copies_in_store` equal
+  to its `files` is drift: every weight file already sits in `~/Models`
+  under the same name and size. High confidence. Partial copies: list
+  which files match.
+- **Worktree state** — a checkout whose `git.clean` is `true` loses nothing.
+  High. Any changes, stashes or unpushed commits: Low, and name them.
+- **Unreferenced** — `grep -rl` the directory or file name across the repo's
+  source and config. No hit raises confidence; a hit in an active code path
+  drops it to Low regardless of size or age.
+- **Staleness** — `modified_days`, and the project's own last activity
+  (`plan/history.md`'s latest dated entry, or `git log -1 --format=%cd`).
+  90+ days untouched is a stronger candidate than this week's run output.
+
+Rank confidence **High / Medium / Low** from these signals, listing which
+fired; no single score.
+
+## Phase 3 — Rank and write the report
+
+Assign stable IDs (`R1, R2, …`). Each finding: `**ID** path (size) —
+tier · confidence · signals that fired · why it's likely safe or not`.
+Order: Regenerable first, then the judge tier High → Medium → Low, by size
+within each group.
+
+**Write `plan/reclaim-YYYY-MM-DD.md`**, `/review-nt code`'s report shape:
+1. Header — target path, date, scan totals, `space.available`, total
+   reclaimable per tier.
+2. Findings, each with its `apply` command spelled out literally:
+   `` `apply R3` `` or the raw `disktree-cli trash --root <target> <path>`
+   a human could run by hand instead.
+3. **Never propose** deleting anything git-tracked, anything under `.git/`,
+   or anything inside the store — say so if the sweep found nothing.
+4. Coverage note — `totals.unreadable_dirs`, and whether the scan ran on
+   disktree or the fallback.
+
+Print to chat: total reclaimable per tier, the top 5 findings by size, and
+the confidence breakdown. Keep the full list in the file.
+
+## Phase 4 — Apply, one item at a time
+
+`apply <id>` re-reads the finding, shows the exact path and size once more,
+then asks the guards before acting:
+
+```bash
+disktree-cli check --root "$TARGET" "<path>"     # must list it under plan.accepted
+disktree-cli trash --root "$TARGET" "<path>"     # moves it to the system Trash
+```
+
+If `check` puts the path under `plan.blocked`, stop and quote the `reason`.
+Never fall back to `rm`. The move is recoverable until the Trash is emptied;
+say that the space returns only then, and that emptying the Trash is the
+user's step. Record `available_before` / `available_after` from the `trash`
+output (macOS can lag; report a lag, not a failure), and append the result to the report under `## Applied`: ID, path,
+bytes moved, timestamp. No `apply-all`; each removal is a separate,
+deliberate call naming its ID.
+
+## Impact declaration
+
+`plan/reclaim-<date>.md` is a record: append-only. End it with `## Impact`: one line per change it implies for `pending.md`, `workplan.md` or `history.md` (`- pending.md/Now — add: …`, `- workplan.md/B2#3 — status: [ ] → [x], verified by …`), or `- none — <reason>`. Never add, drop or reword items there yourself; a status flip on an existing item is allowed. `/replan-nt` applies the rest ([MEMORY.md §3](https://github.com/NakliTechie/ntkit/blob/main/MEMORY.md#3-declared-impact)). A High-confidence finding left un-applied at the end of the run gets an add line.

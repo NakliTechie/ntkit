@@ -25,7 +25,7 @@ Check per [MEMORY.md §0](https://github.com/NakliTechie/ntkit/blob/main/MEMORY.
 - `done` → delete that folder's media by name, never the folder: `sh $SKILL/bin/review-media.sh --list <dir>` prints each media file; `rm` each printed path. Keep the report, beat logs and JSON. List each in the day summary as `<dir> — <files> files, <MB> MB`.
 - `open` → keep; the fixer replays beats from it. Name it in the handoff with the item that holds it.
 
-**Promo-output sweep** (`/package-nt` output is regenerable):
+**Promo-output sweep** (`/ship-nt package` output is regenerable):
 - Run `sh $SKILL/bin/marketing.sh` from the repo root. It changes nothing. It prints `drop` or `keep` per file in `marketing/` and per `brag-output*/` folder, with its size in KB. `keep` means an open item (`[ ]` or `[~]`) names the file or folder, or the folder holds a `.source` marker: a proof video still in progress, kept with no citation until the author posts and deletes it.
 - `drop` → delete that entry by name (`rm -rf <path>`), never a glob and never `marketing/` itself. List each in the day summary as `<path> — <MB> MB`.
 - `keep` → leave it, and name it in the handoff with the item that holds it.
@@ -47,6 +47,6 @@ Check per [MEMORY.md §0](https://github.com/NakliTechie/ntkit/blob/main/MEMORY.
 
 **Footprint report** (feeds the handoff; deletes nothing):
 - `du -sk .worktrees` for the worktrees kept above.
-- Running outside resources this session started: `/demo-nt` hosted mode leaves a Cloudflare tunnel and launchd agents (`launchctl list | grep -i <project>`; `cloudflared tunnel list`). List each by name; stopping them is the user's call.
-- If `disktree-cli` is installed, `disktree-cli scan . --limit 20`: when `judge`-tier findings total over 1 GB, point at `/reclaim-nt` in the handoff. Windup never runs `apply`.
+- Running outside resources this session started: `/guide-nt demo` hosted mode leaves a Cloudflare tunnel and launchd agents (`launchctl list | grep -i <project>`; `cloudflared tunnel list`). List each by name; stopping them is the user's call.
+- If `disktree-cli` is installed, `disktree-cli scan . --limit 20`: when `judge`-tier findings total over 1 GB, point at `/tidy-nt project` in the handoff. Windup never runs `apply`.
 - Finish with `df -h /`.

@@ -1,7 +1,7 @@
 <h1 align="center">ntkit</h1>
 
 <p align="center">
-  <strong>Give your coding agent 25 skills to remember decisions, audit your project, and check that fixes work.</strong>
+  <strong>Give your coding agent 15 skills to remember decisions, audit your project, and check that fixes work.</strong>
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@
   <img alt="account: none" src="https://img.shields.io/badge/account-none-0891b2?style=flat-square">
 </p>
 
-![ntkit workflow map: 24 coding agent skills across five phases, a daily session loop, and the scholia knowledge vault used at every phase](assets/workflow.png)
+![ntkit workflow map: 15 coding agent skills across five phases, a daily session loop, and the scholia knowledge vault used at every phase](assets/workflow.png)
 
 ## Install
 
@@ -36,10 +36,10 @@ For another agent that loads [Agent Skills](https://agentskills.io/specification
 Try a project review that changes no code. Open the project in your agent and ask for this skill. It writes its findings, with file locations and a proposed work plan, to `plan/forward-pass-<date>.md`.
 
 ```text
-Use the forward-pass-nt skill to review this project.
+Use the review-nt skill in code mode to review this project.
 ```
 
-You can also type `$forward-pass-nt` in Codex, `/forward-pass-nt` in Claude Code or `@forward-pass-nt` in OpenCode v2. The examples below use Claude’s slash notation. Browser and independent review steps require those capabilities in your agent.
+You can also type `$review-nt code` in Codex, `/review-nt code` in Claude Code or `@review-nt code` in OpenCode v2. The examples below use Claude’s slash notation. Browser and independent review steps require those capabilities in your agent.
 
 To try ntkit in just one project, pass an absolute path inside that project to the same installer. Use `.agents/skills` for Codex, `.claude/skills` with `--claude` for Claude Code, or `.opencode/skills` for OpenCode.
 
@@ -69,7 +69,7 @@ The example uses the Claude Code CLI. Other hosts need their own non-interactive
 
 `--dangerously-skip-permissions` does what it says, so schedule only commands that carry their own guardrails. The morning report is what `/resume-nt` reads.
 
-`/fleet-nt` runs `/autopilot-nt` in several repositories at once. It triages which repos can run, writes one constraint brief before launch, relays your answers to each run, and keeps a morning digest. Optional: `hooks/claim-guard.py` is a Claude Code Stop hook that blocks a reply saying "done" or "fixed" when no check ran after the last edit. `install.sh` does not install it; add `python3 -I <checkout>/hooks/claim-guard.py` under `hooks.Stop` in your settings.
+`/autopilot-nt fleet` runs `/autopilot-nt` in several repositories at once. It triages which repos can run, writes one constraint brief before launch, relays your answers to each run, and keeps a morning digest. Optional: `hooks/claim-guard.py` is a Claude Code Stop hook that blocks a reply saying "done" or "fixed" when no check ran after the last edit. `install.sh` does not install it; add `python3 -I <checkout>/hooks/claim-guard.py` under `hooks.Stop` in your settings.
 
 ## Commands
 
@@ -77,31 +77,31 @@ The example uses the Claude Code CLI. Other hosts need their own non-interactive
 /scaffold-nt            # new project: folder, git, remote, seeded plan/, verification budget
 /resume-nt              # start of session: read the handoff, name the state, wait or go
 /decide-nt "<why>"      # mid-session: append a dated one-line decision
-/soc-nt "<thought>"     # mid-build: raw thought; /replan-nt triages it later
 /autopilot-nt           # anytime: work a workplan or goal, unattended, in its own worktree
+                        #   fleet <folder>: triage many repos, run autopilot in each, keep a digest
 /lab-nt                 # research: shape an idea into a falsifiable contract, run bounded legs
 /research-nt "<q>"      # research: a web question into a cited report; drafts the plan, then runs
-/supervise-nt           # anytime: register work that outlives the session; check in, alert on a stall
-/fleet-nt               # overnight: triage many repos, run /autopilot-nt in each, relay questions, keep a digest
-/forward-pass-nt        # anytime: fresh-eyes whole-app audit, batched fix-workplan
-/walkthrough-nt         # anytime: drive each role (browser, CLI, TUI, API), fix bugs, leave a harness
-/ux-review-nt           # anytime: cold first-timer review, ranked onboarding and nav failures
-/reclaim-nt             # upkeep: find the GB in old weights, worktrees, archives; Trash only on apply
+/notify-nt supervise    # anytime: register work that outlives the session; check in, alert on a stall
+/review-nt <mode>       # code: cold whole-app audit, batched fix-workplan (read-only)
+                        #   ux: cold first-timer review, ranked onboarding and nav failures (read-only)
+                        #   walk [map]: drive each role (browser, CLI, TUI, API), fix bugs, leave a harness
+                        #   live: the real deployed runtime, machine evidence (read-only on code)
+                        #   harden: map a surface's paths, harden each in rounds
 /tidy-nt                # upkeep: clear what this session created; lists first, deletes by name
+                        #   project: find the GB in old weights, worktrees, archives; Trash only on apply
 /traces-nt              # upkeep: investigate your agent traces (tracelens); findings with fix targets
-/live-check-nt          # verifying to shipped: the real deployed runtime, machine evidence
-/harden-nt              # before "ready": map a surface's paths, harden each in rounds
 /guide-nt               # anytime: walk each role, build a single-file searchable HTML guide
-/demo-nt                # live demo: seeded app and explorer; host=<name> serves it via a tunnel
-/package-nt             # launch: readiness gate, screenshots, launch video, drafted posts
-/release-nt             # launch: semver, CHANGELOG, tag, push, verify the deploy live
+                        #   demo: seeded app and explorer; host=<name> serves it via a tunnel
+/ship-nt <mode>         # package: readiness gate, screenshots, launch video, drafted posts (never posts)
+                        #   legal: the legal launch-risk screen alone
+                        #   release: semver, CHANGELOG, tag, push after you confirm, verify the deploy live
 /windup-nt              # end of session: day summary, pending, commit and push, tomorrow's handoff
 /replan-nt              # occasionally: fold accumulated files back into the three canonical ones
 /notify-nt              # after a run: desktop notification and optional phone push
 /prefs-nt               # any agent: one preferences folder, written into every agent's global file
 ```
 
-The knowledge vault is a separate tool, [scholia](https://github.com/NakliTechie/scholia): `/capture-nt <url|file>` saves a source, `/ask-nt <question>` answers only from the vault, with citations, and `/panel-nt <question>` puts one question to several models and ranks their answers (`--mine` asks which published technique fits a slow spot). `/research-nt`, `/lab-nt` and `/scaffold-nt` check the vault before the web. The review skills (`/forward-pass-nt`, `/ux-review-nt`, `/walkthrough-nt`, `/harden-nt`) follow the same probe-first rules when they call another model family. Without scholia they search the web and nothing else breaks.
+The knowledge vault is a separate tool, [scholia](https://github.com/NakliTechie/scholia): `/capture-nt <url|file>` saves a source, `/ask-nt <question>` answers only from the vault, with citations, and `/panel-nt <question>` puts one question to several models and ranks their answers (`--mine` asks which published technique fits a slow spot). `/research-nt`, `/lab-nt` and `/scaffold-nt` check the vault before the web. The review skills (`/review-nt code`, `/review-nt ux`, `/review-nt walk`, `/review-nt harden`) follow the same probe-first rules when they call another model family. Without scholia they search the web and nothing else breaks.
 
 ## Verify it yourself
 

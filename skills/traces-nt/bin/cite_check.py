@@ -11,8 +11,8 @@ Each "## F<n>" section must have:
   - a "Measure:" line.
 Every pointer anywhere in the file must resolve inside the archive. Exit 0 when all hold,
 1 otherwise, 2 on usage error (no findings file, --home without a value, no archive).
-Pointer resolution is forward-pass-nt's bin/cite-check.py resolve(); every install puts
-the skills side by side, so this script loads it from ../../forward-pass-nt/bin.
+Pointer resolution is review-nt code mode's cite-check.py resolve(); every install puts
+the skills side by side, so this script loads it from ../../review-nt/modes/code/bin.
 """
 
 import importlib.util
@@ -21,7 +21,7 @@ import re
 import sys
 
 _spec = importlib.util.spec_from_file_location("cite_check_shared", os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), "..", "..", "forward-pass-nt", "bin", "cite-check.py"))
+    os.path.dirname(os.path.abspath(__file__)), "..", "..", "review-nt", "modes", "code", "bin", "cite-check.py"))
 shared = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(shared)
 

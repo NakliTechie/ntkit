@@ -54,7 +54,7 @@ contract; everything else follows from it.
 
 | Kind | Files | Rule |
 |---|---|---|
-| **Record** | `soc.md` · `<type>-<date>.md` reports · `research/` reports · `<date>-summary.md` · `lab/<slug>/journal.md` · `history.md` `## Log` · `assumptions.md` (§9) · `_archive/` | Append-only. Once written, an entry is never edited or deleted. A dead end is recorded exactly like a success. |
+| **Record** | `soc.md` (legacy, read-only) · `<type>-<date>.md` reports · `research/` reports · `<date>-summary.md` · `lab/<slug>/journal.md` · `history.md` `## Log` · `assumptions.md` (§9) · `_archive/` | Append-only. Once written, an entry is never edited or deleted. A dead end is recorded exactly like a success. |
 | **Derived** | `pending.md` · `workplan.md` · `history.md` `## Decisions` · `history.md` `## Dead ends` · `standing.md` (optional, §7) | A projection over the record. Rewritten wholesale by the reconcile pass, and by nothing else. |
 
 Outside both kinds: `failures.md`, one line per failed command shape, derived from the
@@ -72,8 +72,8 @@ the test of whether this contract is being kept.
 ## 2. Who may write — the writer rule
 
 **W1 — The human writes anywhere.** These rules bind *agent-authored* writes. A person
-editing `pending.md` by hand is always legal and always wins. `/decide-nt` and `/soc-nt`
-are the human speaking through a command, so their appends are human writes.
+editing `pending.md` by hand is always legal and always wins. `/decide-nt` is the human
+speaking through a command, so its appends are human writes.
 
 **W2 — An agent may append to a record. Never edit one.** Rewriting a past record entry
 is the one thing that makes the log untrustworthy.
@@ -128,9 +128,9 @@ Declaring the impact is the **recording** agent's job. Applying it is the reconc
 pass's job. They are different acts by different writers, and keeping them apart is
 what makes W4 enforceable.
 
-**Exempt:** `assumptions.md` (§9), whose entries change no derived file, and `soc.md`. Its contract is *capture, don't process* — asking for an impact
-declaration mid-flow would defeat the one thing it is for. `/replan-nt` triages the
-stream instead.
+**Exempt:** `assumptions.md` (§9), whose entries change no derived file, and `soc.md`. `soc.md` is legacy and read-only: no command writes it any more, because models now log
+mid-stream in their own records. An existing file stays a record; `/replan-nt` triages it
+once and archives it.
 
 ## 4. Provenance
 

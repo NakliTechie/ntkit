@@ -27,7 +27,7 @@ A repo with a `plan/` folder is always in exactly one of six states:
 ```
 fresh ──/scaffold-nt──▶ briefed ──start a chunk──▶ building
 building ──chunk done──▶ verifying ──gate green──▶ briefed (next chunk)
-verifying ──/release-nt──▶ shipped
+verifying ──/ship-nt release──▶ shipped
 building | verifying ──no-progress / budget──▶ blocked
 any ──/windup-nt──▶ (state persisted to plan/) ──/resume-nt──▶ same state, new session
 ```
@@ -40,17 +40,17 @@ whatever state the repo is in. The state survives the session; that's the point.
 | State | Legal | Illegal (refuse or warn) |
 | --- | --- | --- |
 | `fresh` | `/scaffold-nt` | Everything that reads `plan/` |
-| `briefed` | audits (`/forward-pass-nt`, `/ux-review-nt`, `/walkthrough-nt`), `/guide-nt`, `/demo-nt`, `/autopilot-nt` (if a report is open), `/lab-nt` (new or resumed campaign), start a chunk, `/replan-nt` | `/release-nt` with nothing verified |
-| `building` | `/decide-nt`, `/soc-nt`, `/windup-nt` (warns), `/autopilot-nt`, `/harden-nt` (if the surface's paths are reachable) | `/release-nt`, `/package-nt` |
-| `verifying` | `/live-check-nt` (the replay gate), `/harden-nt` (iterated, before an agent surface is called ready), `/autopilot-nt`, `/walkthrough-nt`, `/forward-pass-nt`, `/ux-review-nt` | `/release-nt` with open items |
+| `briefed` | audits (`/review-nt code`, `/review-nt ux`, `/review-nt walk`), `/guide-nt` (and its `demo` mode), `/autopilot-nt` (if a report is open), `/lab-nt` (new or resumed campaign), start a chunk, `/replan-nt` | `/ship-nt release` with nothing verified |
+| `building` | `/decide-nt`, `/windup-nt` (warns), `/autopilot-nt`, `/review-nt harden` (if the surface's paths are reachable) | `/ship-nt release`, `/ship-nt package` |
+| `verifying` | `/review-nt live` (the replay gate), `/review-nt harden` (iterated, before an agent surface is called ready), `/autopilot-nt`, `/review-nt walk`, `/review-nt code`, `/review-nt ux` | `/ship-nt release` with open items |
 | `blocked` | `/resume-nt`, `/decide-nt` (unblock), `/replan-nt` | `/autopilot-nt` at the same wall; `/lab-nt resume` at an unchanged wall |
-| `shipped` | `/package-nt`, `/release-nt` (next), `/guide-nt`, `/demo-nt` | — |
+| `shipped` | `/ship-nt package`, `/ship-nt release` (next), `/guide-nt` (and its `demo` mode) | — |
 
-Always legal, any state: `/resume-nt`, `/decide-nt`, `/soc-nt`,
+Always legal, any state: `/resume-nt`, `/decide-nt`,
 `/notify-nt`, and the vault pair (`/capture-nt`, `/ask-nt`) — they read, log, or
 live outside the repo entirely. So are the upkeep and research commands, because
 none of them reads or changes the three canonical `plan/` files: `/tidy-nt`
-(deletes only this session's artifacts), `/reclaim-nt` (moves to the Trash only on
+(deletes only this session's artifacts), `/tidy-nt project` (moves to the Trash only on
 `apply`), `/traces-nt` and `/research-nt` (each writes only its own `plan/` report),
 and `/prefs-nt` (works on the preferences folder outside the repo).
 
@@ -109,7 +109,7 @@ own worktree, private state, **no reading another run's worktree or plan
 scratch**. The only communication is the mailbox — the morning report
 `plan/<date>-autopilot.md` (or the leg report `plan/lab/<slug>/<date>-leg.md`),
 one format, one location. `/resume-nt`, `/windup-nt` and `/replan-nt` read their own repo's
-mailboxes; no command reads another repo's. The one exception is `/fleet-nt`, which reads
+mailboxes; no command reads another repo's. The one exception is `/autopilot-nt fleet`, which reads
 each child run's mailbox read-only to harvest questions, and never its worktree. Message-passing, no shared
 memory — that's what makes parallel runs safe to leave alone.
 

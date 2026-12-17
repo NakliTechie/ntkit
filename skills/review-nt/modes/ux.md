@@ -1,0 +1,44 @@
+**Mode contract** (`/review-nt ux`)
+
+- Invocation: `/review-nt ux [area to focus, e.g. first-run | settings | nav] [surface: web|cli|tui|native — auto-detected if omitted]`
+- Entry: app boots; state wipeable to cold-start
+- Exit: `plan/ux-review-<date>.md` exists with a `## Workplan` and a `## Impact` section, and records the invariant set and the flail run or its skip reason; `git status --short` is unchanged by the run (read-only)
+- Writes: plan/ux-review-<date>.md, plan/ux-review-<date>-run/ (recording + beat log)
+- Tools: Bash Glob Grep Read Write Agent SendUserFile mcp__computer-use__* mcp__Claude_Code_iOS_Simulator__* mcp__Claude_Browser__* mcp__claude-in-chrome__* mcp__plugin_chrome-devtools-mcp_chrome-devtools__*
+
+Review the app **as a cold first-time user**, the person who wasn't there when each feature was bolted on, and report where the build-order accretion of nav, setup, settings and first-run trips them.
+
+`$SKILL` is the directory containing this skill's loaded `SKILL.md`; sibling kit skills sit beside it (`$SKILL/../<skill>/`).
+
+**READ-ONLY.** It ranks findings and proposes an ideal first-run sequence and information architecture; it never edits the app. That holds for a crash too: an invariant breach is reported with an ID, never fixed here. Structural changes (reorder onboarding, regroup nav) are product calls → `/decide-nt`; a friction point that is a bug → `/review-nt walk`. A build that writes into the repo runs in a scratch directory outside it.
+
+**No real-world side effects.** The flail never clicks an action that sends real mail, charges a card, or writes upstream. If a newcomer's misclick could trigger one, skip the flail, give the reason in the report, and log that exposure as a finding.
+
+Unlike `/review-nt walk` and `/guide-nt`, this command wipes state and never seeds, and it runs alone on native surfaces.
+
+**Rotate the eyes:** before starting, follow `$SKILL/modes/code/references/other-families.md` § Rotation; with no other family reachable, run as-is and write `rotation: unavailable` in the `Reviewer:` line.
+
+Prior findings would contaminate the newcomer posture this command manufactures; do not read them at any phase.
+
+If the project has no interactive surface (pure library, backend-only with no CLI or API console), say so and suggest `/review-nt code`.
+
+Optional input: an area to focus (`first-run`, `settings`, `nav`) and/or a surface override (`web`, `cli`, `tui`, `native`). An empty surface is detected in Phase 0. An empty focus walks the whole cold journey from arrival to first value.
+
+Example: `/review-nt ux first-run web`
+
+## The run
+
+On entering a phase, read its Detail file first, then act; the Outcome column is the contract, not the procedure. Do not read ahead.
+
+| Phase | Outcome | Detail |
+|---|---|---|
+| 0 Surface | Exactly one surface, named in the report header: a surface named in the invocation, else repo signals (`.xcodeproj`/`Info.plist`/Android manifest → `native`; TTY framework, no browser entry → `tui`; `bin` entry, no server → `cli`; serves HTTP → `web`). Ambiguous → ask once, naming the candidates. | this row |
+| 1 Cold start | A genuine newcomer manufactured per surface (wiped storage / isolated `$HOME` / erased simulator), production build, canonical entry. The named invariant set armed and the recording started **before the first interaction**. | `modes/ux/references/cold-start.md` |
+| 2 Journey | A numbered step narrative from arrival to first value, each beat carrying what's on screen, the obvious next action or the guess, and its timestamp into the recording, then scored against the eight newcomer-friction lenses and checked for generated-interface smells. | `modes/ux/references/walk.md`, `modes/ux/references/ui-smells.md` |
+| 3 Flail | A bounded misclick-and-recover walk from the states Phase 2 reached (~30 interactions), plus a durability-after-refresh check and a wrong-artifact probe at every ingest point, budgeted and declared. Finding class is **recoverability** (dead ends, lost work, traps, errors that don't say what to do), not crashes. Skippable, never silently. | `modes/ux/references/flail.md` |
+| 4 IA + audit | The real nav tree with its grouping logic, depth and orphans; plus the surface's objective layer: a Lighthouse score (web), a real a11y audit (iOS), or a labelled checklist (CLI/TUI/macOS). Never a checklist dressed as a score. | `modes/ux/references/audit.md` |
+| 5 Report | `plan/ux-review-<date>.md`: surface, invariants and the `Reviewer:` line, the journey, findings ranked `C/H/M/L` and tagged quick win or structural, the flail's yield, IA re-grouping, the ideal first-run sequence, the audit, blind spots, and a `## Workplan` of `[ ]` batches, keystone first. Recording handed back. | `modes/ux/references/report.md` |
+
+## Impact declaration
+
+`plan/ux-review-<date>.md` is a record: append-only. End it with `## Impact`: one line per change it implies for `pending.md`, `workplan.md` or `history.md` (`- pending.md/Now — add: …`, `- workplan.md/B2#3 — status: [ ] → [x], verified by …`), or `- none — <reason>`. Never add, drop or reword items there yourself; a status flip on an existing item is allowed. `/replan-nt` applies the rest ([MEMORY.md §3](https://github.com/NakliTechie/ntkit/blob/main/MEMORY.md#3-declared-impact)).

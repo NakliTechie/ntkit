@@ -3,7 +3,7 @@
 # escaped; a missing Chrome is named; ntkit's own card (assets/social.html) passes the same gate.
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
-render=$root/skills/package-nt/references/render-social-card.sh
+render=$root/skills/ship-nt/modes/package/references/render-social-card.sh
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 fail() { echo "FAIL: $*"; exit 1; }
 args="--name Tally --tagline x --facts <b>MIT</b>"

@@ -14,6 +14,6 @@ Each chunk has:
 Item conventions:
 - **Preserve in-flight chunks:** a chunk whose items are all still in pending `Now` is copied through verbatim.
 - A `[~]` item states what's done, what's left, and what would un-defer it; point at `/decide-nt` when the blocker is a decision.
-- A chunk from `/forward-pass-nt`, `/walkthrough-nt`, or `/ux-review-nt` carries the finding IDs (`C1`, `H2`, …) and a `[test]` marker on any item whose verification is still owed.
+- A chunk from `/review-nt code`, `/review-nt walk`, or `/review-nt ux` carries the finding IDs (`C1`, `H2`, …) and a `[test]` marker on any item whose verification is still owed.
 
 Items that don't yet cluster go under `## Unbatched`.

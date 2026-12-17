@@ -1,15 +1,17 @@
 ---
 name: notify-nt
-description: "Desktop plus optional ntfy phone ping; best-effort, never fails the caller."
+description: "Desktop and phone pings; `supervise` watches work outliving the session, alerting when it stalls."
 allowed-tools: Bash
 metadata:
-  argument-hint: "<message, e.g. \"myapp: autopilot done — gate GREEN, 7 landed\">"
+  argument-hint: "<message> | supervise [register NAME KIND --probe CMD --eta MIN | checkin | status | done NAME]"
   entry: "any state"
-  exit: "ping attempted on every configured channel; never fails the caller"
-  writes: "nothing"
+  exit: "ping attempted on every configured channel, never failing the caller; supervise: the delegation is registered, checked or retired"
+  writes: "nothing in the repo; supervise keeps state in $NT_SUPERVISE_HOME (default ~/.local/state/ntkit/supervise)"
 ---
 
 Send a short completion ping to the user: one line, every configured channel, never block, never fail loudly.
+
+**`supervise` mode.** When the first word of the input is `supervise`, read `references/supervise.md` and follow it instead of the steps below. It registers delegated work that outlives the session (a cloud job, a detached script, another model's CLI), checks in on it, and alerts when it stalls or overruns. `$SKILL/bin/supervise.sh` is the tool; other skills call it at that path.
 
 **Phone topic:** `NTFY_TOPIC` names an [ntfy.sh](https://ntfy.sh) topic (unguessable; the topic *is* the auth). Unset → skip the phone push.
 

@@ -20,7 +20,7 @@ On entering a step, read its Detail file first, then act. Do not read ahead.
 | Step | Outcome | Detail |
 |---|---|---|
 | 0 Implicit replan | Count `plan/` files from before today that `/replan-nt` would fold (dated summaries, autopilot and audit reports, scratch, a `soc.md` with old entries). 3 or more → announce and run the full `/replan-nt` consolidation first; carry its `Replay:` verdict into the handoff. Fewer → skip silently. | `references/replan-trigger.md` |
-| 1 Day summary | `plan/<date>-summary.md` from the conversation, today's `git log`, `git status`/`diff`, and today's `soc.md` entries — Shipped (with SHAs) · Verified (and what is still owed) · Decisions · Tried then rolled back · Open questions · Deferred / parked. Bullets, not prose. This session's failed commands merged into `plan/failures.md` with `$SKILL/bin/failures.py`, fixes filled. | `references/summary-and-pending.md` |
+| 1 Day summary | `plan/<date>-summary.md` from the conversation, today's `git log`, `git status`/`diff`, and today's entries in a legacy `soc.md`, if one exists — Shipped (with SHAs) · Verified (and what is still owed) · Decisions · Tried then rolled back · Open questions · Deferred / parked. Bullets, not prose. This session's failed commands merged into `plan/failures.md` with `$SKILL/bin/failures.py`, fixes filled. | `references/summary-and-pending.md` |
 | 2 Pending | Re-check `plan/pending.md` and `plan/history.md` for mid-session external edits before writing. `plan/pending.md` merged, not rewritten: Now / Parked / Open questions preserved, finished items removed, existing `Now` items paused, superseded or contradicted today tagged (`paused-by:` / `superseded-by:`), a "not now" said today lands in Parked, a flat file stays flat. Each item carries an `[at:]` pointer to where its detail is. | `references/summary-and-pending.md` |
 | 3 Workplan | `plan/workplan.md` re-chunked from pending: logical, convenient, related; in-flight chunks copied through; keystone marked; tri-state checkboxes; loose sizes; finding IDs and `[test]` markers carried; leftovers under `## Unbatched`. Top chunk is what the next session starts on. | `references/workplan.md` |
 | 4 Gitignore | `plan` ignored per [MEMORY.md §0](https://github.com/NakliTechie/ntkit/blob/main/MEMORY.md#0-where-plan-lives) (`git check-ignore -q plan`; add `/plan`, no trailing slash). | `references/ship.md` |
@@ -35,9 +35,9 @@ Try it: <command or URL that runs today's working build | "no runnable build yet
 [if Step 0 fired:] Replanned first: <N> files folded · Replay: <clean | N orphans / M ghosts>
 [if unmerged:] Branch `<name>` pushed but NOT merged — <why>
 [if worktrees kept:] Worktrees kept: <path> — <what it holds>
-[if reclaim worth running:] /reclaim-nt would free ~<GB> GB (disktree-cli found judge-tier items over 1 GB)
+[if reclaim worth running:] /tidy-nt project would free ~<GB> GB (disktree-cli found judge-tier items over 1 GB)
 [if branches deleted:] Branches deleted: <N> merged (tip SHAs in the summary)
-[if promo output cleared:] Promo output cleared: <N> entries, <MB> MB (regenerate with /package-nt assets)
+[if promo output cleared:] Promo output cleared: <N> entries, <MB> MB (regenerate with /ship-nt package assets)
 [if scratch cleared:] Scratch cleared: <N> entries, <MB> MB · free space <df -h / Avail>
 [if scratch kept or older:] Scratch kept: <path> — <open item>; older sessions: <path> (<MB> MB) — delete? · recent sessions (live, never deleted): <path>
 [if generated files > 20,000:] Generated files: <N> in <dir> — unbounded evidence; clean by name (SUBSTANCE.md §3.9)

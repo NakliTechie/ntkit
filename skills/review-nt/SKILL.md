@@ -19,7 +19,7 @@ The first word of the input names the mode; the rest is that mode's input. Empty
 
 | Mode | What it does | Posture | Read |
 |---|---|---|---|
-| `code` | Cold whole-codebase audit: bugs, security, stray code, stubs, test value, agent-readiness; ranked fix-workplan | Read-only on code | `modes/code.md` |
+| `code` | Cold whole-codebase audit: bugs, security, stray code, stubs, test value, agent-readiness; ranked fix-workplan | Read-only on code; `code fix` then starts `/autopilot-nt` (see below) | `modes/code.md` |
 | `ux` | Cold first-run UX walk on a browser, CLI, TUI or native app; ranked report | Read-only on code; cold | `modes/ux.md` |
 | `walk` | Walk the running app per role, fixing logical errors inline; `walk map` rechecks the feature map | Edits code, commits locally, never pushes | `modes/walk.md` |
 | `live` | Replay a flow on the real deployed surface for machine evidence | Read-only on code | `modes/live.md` |
@@ -30,7 +30,7 @@ The first word of the input names the mode; the rest is that mode's input. Empty
 - **Read-only means read-only.** `code`, `ux` and `live` never edit the project's code, even for a crash they find. A defect hands off to `walk`, `/autopilot-nt` or `/decide-nt`.
 - **`ux` stays cold.** It never reads prior findings, earlier review reports or `plan/assumptions.md`, at any phase, because they would contaminate the newcomer posture it manufactures.
 - **No real-world side effects.** No mode sends real mail or messages, charges or pays, deletes real data, publishes, or drives a real customer's identity. Stub it, use a scratch tenant, or stop at the step before and report it `not exercised`.
-- **Nothing is pushed.** `walk` and `harden` commit locally; `/windup-nt` ships.
+- **Nothing is pushed by a review mode.** `walk` and `harden` commit locally; `/windup-nt` ships. The one exception is a handoff, not a mode: `code fix` writes the report first, then, only after the user confirms the keystone batch, starts `/autopilot-nt` on it as a separate run under autopilot's own rules (worktree, its own verification, merge and push on green). Without that confirmation, `code fix` stops at the report.
 
 Report file names are fixed by mode (`plan/forward-pass-<date>.md`, `plan/ux-review-<date>.md`, `plan/walkthrough-<date>.md`, `plan/live-check-<date>.md`, `plan/harden-<date>.md`), because `/ship-nt release`, `/autopilot-nt` and plancheck read them by name.
 

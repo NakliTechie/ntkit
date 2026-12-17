@@ -14,7 +14,7 @@ Do a **fresh-eyes forward pass**: a cold read of the whole app, hunting six thin
 
 **Rotate the eyes:** before starting, follow `$SKILL/modes/code/references/other-families.md` § Rotation; with no other family reachable, run as-is and write `rotation: unavailable` in the `Reviewer:` line. Prior findings come back in Phase 3, after your own are ranked.
 
-Optional input: a path to scope the pass (e.g. `src/api`), a focus hint (e.g. `security`), and/or `fix`. Empty: the whole app, all six lenses. With `fix`, the report is written first and the keystone batch then goes to `/autopilot-nt`, a separate pass with its own verification.
+Optional input: a path to scope the pass (e.g. `src/api`), a focus hint (e.g. `security`), and/or `fix`. Empty: the whole app, all six lenses. With `fix`, the report is written first; then, only after the user confirms, the keystone batch goes to `/autopilot-nt`, a separate run with its own verification that merges and pushes on green.
 
 ## The run
 

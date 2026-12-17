@@ -78,7 +78,7 @@ FROM signals WHERE <measure filter> GROUP BY 1;
 ## 7. Spend behind each cluster (the ranking)
 
 Cost is the summed `cost_usd` of the distinct sessions a cluster fired in; agents that record no
-cost (Codex) count by turns. This is spend that sat behind the problem, not spend it caused.
+cost (Codex, Antigravity) count by turns. This is spend that sat behind the problem, not spend it caused.
 
 ```sql
 WITH g AS (

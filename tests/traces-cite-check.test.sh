@@ -1,5 +1,6 @@
 #!/bin/sh
-# traces-nt cite_check.py against a synthetic tracelens archive: a clean findings file, a missing
+# traces-nt cite_check.py against a synthetic tracelens archive: a clean findings file, an Antigravity
+# pointer, a missing
 # file, a line past the end, a finding with no pointer, a bad fix-target type, a missing Measure
 # line, an empty file, a missing archive, a pointer that leaves the archive, a missing findings
 # file, and --home without a value. No model calls.
@@ -19,9 +20,10 @@ expect() { # expect <description> <exit code> <substring> <findings file> [extra
   esac
 }
 
-mkdir -p "$work/home/archive/claude/-tmp-x" "$work/home/archive/codex/2026/01/05"
+mkdir -p "$work/home/archive/claude/-tmp-x" "$work/home/archive/codex/2026/01/05" "$work/home/archive/antigravity/antigravity-cli"
 seq 1 30 | sed 's/^/{"n":&}/' >"$work/home/archive/claude/-tmp-x/s1.jsonl"
 seq 1 10 | sed 's/^/{"n":&}/' >"$work/home/archive/codex/2026/01/05/r1.jsonl"
+seq 1 5 | sed 's/^/{"n":&}/' >"$work/home/archive/antigravity/antigravity-cli/a1.jsonl"
 
 finding() { # finding <n> <evidence> <fix type> [measure]
   printf '## F%s — cause\n- Signal: approval_stall · rows: 3 · sessions: 2 · weeks: a..b\n- Evidence: %s\n- Cause (inferred): x\n- Fix target: %s — rule\n- Proposed change: y\n%s- Status: proposed\n\n' \
@@ -33,6 +35,9 @@ finding() { # finding <n> <evidence> <fix type> [measure]
   finding 1 '`claude/-tmp-x/s1.jsonl:30`, `codex/2026/01/05/r1.jsonl:1`' agent-instructions
   finding 2 '`claude/-tmp-x/s1.jsonl:1`' claude-md; } >"$work/clean.md"
 expect "clean file passes" 0 "2 findings, 3 citations, 0 failures" "$work/clean.md"
+
+{ finding 1 '`antigravity/antigravity-cli/a1.jsonl:5`' agent-instructions; } >"$work/ag.md"
+expect "Antigravity pointer resolves" 0 "1 findings, 1 citations, 0 failures" "$work/ag.md"
 
 { finding 1 '`claude/-tmp-x/nope.jsonl:3`' skill; } >"$work/missing.md"
 expect "missing archive file fails" 1 "file not in archive" "$work/missing.md"

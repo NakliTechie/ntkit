@@ -9,7 +9,7 @@ metadata:
   writes: "plan/findings-<date>.md only"
 ---
 
-Find what keeps going wrong in your own Claude Code and Codex sessions, and name the change that would stop it. tracelens holds the evidence: an archive of every transcript, a DuckDB index, and ten rule signals, each row citing `file:line`: within a session `repeated_failure`, `approval_stall`, `edit_without_read`, `unverified_claim`, `user_correction`, `no_progress_streak`, `repeated_args`; across sessions `recurring_failure`, `recurring_action` and `loop_cost_outlier`. This command reads that index with SQL, clusters signal rows into findings, and writes them to `plan/`. It changes nothing else.
+Find what keeps going wrong in your own Claude Code, Codex and Antigravity sessions, and name the change that would stop it. tracelens holds the evidence: an archive of every transcript, a DuckDB index, and ten rule signals, each row citing `file:line`: within a session `repeated_failure`, `approval_stall`, `edit_without_read`, `unverified_claim`, `user_correction`, `no_progress_streak`, `repeated_args`; across sessions `recurring_failure`, `recurring_action` and `loop_cost_outlier`. This command reads that index with SQL, clusters signal rows into findings, and writes them to `plan/`. It changes nothing else.
 
 ## Inputs (defaults announced at the start of the run)
 

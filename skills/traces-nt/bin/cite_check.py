@@ -5,7 +5,7 @@ Usage: cite_check.py <findings.md> [--home <tracelens data home>]
 Home: --home, else $TRACELENS_HOME, else the cwd. Citations resolve under <home>/archive.
 
 Each "## F<n>" section must have:
-  - at least one evidence pointer `<claude|codex>/<path>.jsonl:<line>` that exists in the archive
+  - at least one evidence pointer `<claude|codex|antigravity>/<path>.jsonl:<line>` that exists in the archive
     and whose line number is within the file;
   - a "Fix target:" line whose type is one of FIX_TYPES;
   - a "Measure:" line.
@@ -26,7 +26,7 @@ shared = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(shared)
 
 FIX_TYPES = {"agent-instructions", "claude-md", "playbook", "skill", "allow-rule", "task-prompt", "tool-bug", "none"}
-POINTER = re.compile(r"`((?:claude|codex)/[^`\s]+?\.jsonl):(\d+)`")
+POINTER = re.compile(r"`((?:claude|codex|antigravity)/[^`\s]+?\.jsonl):(\d+)`")
 
 
 def main(argv):

@@ -40,7 +40,7 @@ delete, send, post, spend** — is granted per run and **defaults to denied when
 unstated**. A command never assumes it. Reversible, in-repo work (edit, commit to
 a branch, write `plan/`) needs no grant. This is the authoring face of STATES
 guard #4: the safe default for outward-facing power is *off*, and the command asks
-or refuses rather than assuming yes. `/reclaim-nt` models it — the sweep is
+or refuses rather than assuming yes. `/tidy-nt project` models it — the sweep is
 read-only, and nothing moves to the Trash without a per-item `apply`.
 
 ## 3.5 Clean up what you created
@@ -50,7 +50,7 @@ a volume, a tunnel, a launchd agent, a scheduled job) ends with a teardown step
 and a **what stays** list: each resource that survives the run, why, and the
 command that removes it. Teardown removes only what this run created, never what
 it found running. Secrets and published artefacts are listed, not deleted:
-deleting them is authority (§3). `/demo-nt`'s "After a demo" section and
+deleting them is authority (§3). `/guide-nt demo`'s "After a demo" section and
 `/lab-nt`'s leg report are the house examples. (From the teardown phase in
 [jaredpalmer/kev](https://github.com/jaredpalmer/kev) `skills/kev-finetune`, Apache-2.0.)
 
@@ -128,6 +128,16 @@ run never reaches never enter context. Safety text stays in the root — a
 stop-line that lives in an unread reference is not a stop-line. Prefer stating
 what a phase must produce over enumerating how; the model reads the reference
 for the how when it needs it.
+
+**Modes.** When several jobs share one command (`/review-nt code | ux | walk |
+live | harden`, `/ship-nt release | package | legal`), `SKILL.md` is a mode router:
+the union of the modes' tools, a contract covering every mode, a table of mode,
+what it does and the file to read, and the stop-lines that hold in every mode.
+Each mode lives in `modes/<mode>.md`, opening with its own mode contract, and its
+detail in `modes/<mode>/references/` and `modes/<mode>/bin/`. A mode that is one
+variant of an existing command lives in that command's `references/` instead
+(`/autopilot-nt fleet`, `/tidy-nt project`, `/guide-nt demo`). Never a nested
+`SKILL.md`: an installer can register it as a separate command.
 
 ## 10. Keep it lean
 

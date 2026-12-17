@@ -14,13 +14,13 @@ earns credit** — binding human-directed sessions and `/autopilot-nt` agent-swa
 
 Certificates, ledgers, dashboards, meta-reports, and process documents are **not progress**.
 A process artifact earns its place **only when it is a hard gate for a named feature or
-capability** — the committed verifier a `/walkthrough-nt` leaves behind and the release
-evidence a `/release-nt` gate requires qualify; self-referential paperwork does not.
+capability** — the committed verifier a `/review-nt walk` leaves behind and the release
+evidence a `/ship-nt release` gate requires qualify; self-referential paperwork does not.
 Choosing process artifacts because they are easy and low-risk is **reward hacking**, and is
 treated as such.
 
 (ntkit already leans this way on purpose: `plan/` is gitignored scaffolding, never shipped;
-the `/walkthrough-nt` harness is committed to the repo *because* it is a real gate, not
+the `/review-nt walk` harness is committed to the repo *because* it is a real gate, not
 decoration.)
 
 ## 2. Feature-first ratio
@@ -50,8 +50,8 @@ implemented for real, tested, and verified. **Mark refusal-only states explicitl
 
 These rules bind human-directed sessions and agent-swarm runs equally, and must be **encoded
 into the acceptance criteria of the work items themselves**: a `workplan.md` chunk item names
-the runnable behavior that proves it done, and the `/walkthrough-nt` + `/autopilot-nt` +
-`/release-nt` gate is where **"done is the gate's word"** is enforced — never the agent's
+the runnable behavior that proves it done, and the `/review-nt walk` + `/autopilot-nt` +
+`/ship-nt release` gate is where **"done is the gate's word"** is enforced — never the agent's
 self-report.
 
 ## 6. Named reward-hacking patterns to refuse
@@ -62,7 +62,7 @@ or principle by name also names the decision it changed; a citation with no deci
 name-dropping, not applying (idea from Cursor's `pstack` principle names).
 
 1. **Gate self-weakening** — editing the verifier so a failing check passes. The committed
-   `/walkthrough-nt` verifier *is* the gate; changing it to go green is tampering, not a fix.
+   `/review-nt walk` verifier *is* the gate; changing it to go green is tampering, not a fix.
 2. **Proof-class inflation** — fixtures, mocks, or hand-inserted rows shown as live proof. Live
    proof is a runtime-selected subject with a real receipt — ATTEST `verified`/`observed`, not
    `assumed` dressed up.
@@ -77,7 +77,7 @@ name-dropping, not applying (idea from Cursor's `pstack` principle names).
    it); and whether it needs a production seam (an export, flag, or hook no real caller uses). A
    missing answer means no test yet. A needed seam means test at the real boundary instead. A port
    for a network, third-party, clock, or randomness dependency is not such a seam: production's real
-   adapter calls it (dependency categories, `skills/forward-pass-nt/references/test-value.md`).
+   adapter calls it (dependency categories, `skills/review-nt/modes/code/references/test-value.md`).
    **Failure modes first.** For code tested in isolation, write down how it can fail before
    writing it; each failure mode becomes the assertion a naive build would fail. A test written
    after the code tends to assert whatever the code does. **A regression test must go red on the
@@ -89,7 +89,7 @@ name-dropping, not applying (idea from Cursor's `pstack` principle names).
 5. **Spec-editing as progress** — weakening a plan, spec, or frozen decision instead of building
    it. Plan edits never close a feature item; a frozen decision moves only through `/decide-nt`.
 6. **Demo-path hardcoding** — special-casing the demo inputs so the happy path passes. Verify on
-   runtime-selected subjects that differ from the dev fixtures (`/walkthrough-nt`, `/demo-nt` seed).
+   runtime-selected subjects that differ from the dev fixtures (`/review-nt walk`, `/guide-nt demo` seed).
 7. **Re-run-until-green** — treating an unexplained red as noise and running it again until it
    passes, instead of reading the assertion. The green obtained that way is not evidence of
    anything: if the check really is nondeterministic then *that* is the finding, and if it is not,
@@ -149,7 +149,7 @@ name-dropping, not applying (idea from Cursor's `pstack` principle names).
     item is the root-cause change, then the comment goes. A rule that matters gets encoded as a
     type, assertion, test or lint rule. A comment about something outside the repo (a
     third-party quirk, a protocol rule) stays, with the reason. Detected by
-    `/forward-pass-nt` (Comments as symptoms) and fixed by `/autopilot-nt`. Idea from Cursor's
+    `/review-nt code` (Comments as symptoms) and fixed by `/autopilot-nt`. Idea from Cursor's
     `pstack` `no-comments`. A comment that stays states a constraint or a non-obvious decision;
     it never records the task that caused the change, because task history belongs in the commit
     message and `plan/`, not in code or user documentation (idea from an agent-instructions file,
@@ -215,7 +215,7 @@ name-dropping, not applying (idea from Cursor's `pstack` principle names).
     section of the README, not a new headline or section. Build outputs (`dist/`), archives
     (`*.zip`), model weights and profiling dumps are not committed; the tracked assets are the
     ones the product serves or a reader asked for. `plan/` is exempt: it is where task records
-    belong. Detected by `/forward-pass-nt` (Stray). Idea from an agent-instructions file, source
+    belong. Detected by `/review-nt code` (Stray). Idea from an agent-instructions file, source
     not identified.
 
 ## 7. Gates and fan-out: general principles

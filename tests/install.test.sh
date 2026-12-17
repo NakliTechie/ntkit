@@ -39,3 +39,4 @@ test -d "$dest/old-nt"
 grep -Fxq keep "$dest/other/note"
 "$root/install.sh" --claude --update "$tmp/claude" >/dev/null
 if "$root/install.sh" --list; then exit 1; fi
+if "$root/install.sh" --list --update "$dest" 2>/dev/null; then exit 1; fi

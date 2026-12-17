@@ -66,7 +66,7 @@ FIX = {
     "ghost": "a record declares an `add` impact and no derived item cites it. Add the item with [from: <record>], or change the impact line to `none`.",
     "misquote": "the quoted words are not in the named record. Quote words that appear there, or drop the quote.",
     "dangling": "the [at:] pointer names a file, line or commit that is not in the repo. Point at where the thing is now, or drop the pointer.",
-    "assumption": "an assumptions.md entry lacks a part MEMORY.md \u00a79 requires. Give it `source: SAID|INFERRED <date>`, a `goal:` and a `status:`, and a unique A<n> id.",
+    "assumption": "an assumptions.md entry lacks a part MEMORY.md \u00a78 requires. Give it `source: SAID|INFERRED <date>`, a `goal:` and a `status:`, and a unique A<n> id.",
 }
 
 # plan/assumptions.md (MEMORY.md §8): one entry per rule that constrains design.

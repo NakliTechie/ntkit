@@ -10,8 +10,9 @@ claude=0; mode=install
 while [ "$#" -gt 1 ]; do
   case $1 in
     --claude) claude=1 ;;
-    --list) mode=list ;;
-    --update) mode=update ;;
+    --list|--update)
+      [ "$mode" = install ] || { echo 'install.sh: use one of --list and --update' >&2; exit 2; }
+      mode=${1#--} ;;
     *) break ;;
   esac
   shift

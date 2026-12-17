@@ -1,13 +1,6 @@
----
-name: supervise-nt
-description: "Register delegated work that outlives the session; check in, alert when it stalls."
-allowed-tools: Bash
-metadata:
-  argument-hint: "[register NAME KIND --probe CMD --eta MIN | checkin | status | done NAME]"
-  entry: "any state; before launching work the harness cannot see"
-  exit: "the delegation is registered, checked or retired, and a detached supervisor runs while work is active"
-  writes: "state outside the repo: $NT_SUPERVISE_HOME/<scope>/ (default ~/.local/state/ntkit/supervise)"
----
+# notify-nt supervise
+
+Mode contract: entry any state, before launching work the harness cannot see. Exit: the delegation is registered, checked or retired, and a detached supervisor runs while work is active. Writes state outside the repo: `$NT_SUPERVISE_HOME/<scope>/` (default `~/.local/state/ntkit/supervise`).
 
 Watch work that runs outside this session: a cloud job, a long script, another agent's CLI, a background job that must survive the session. In-session subagents and background shells are already tracked by the harness; register those only when they must outlive the session. The tool is `$SKILL/bin/supervise.sh`, a dependency-free shell script.
 

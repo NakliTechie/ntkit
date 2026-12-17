@@ -2,7 +2,7 @@
 
 - Invocation: `/autopilot-nt fleet [projects folder] [triage | go | away] [until=HH:MM] [only=a,b] [skip=c] [budget=6h] [max=10], e.g. "<projects-folder> away until=07:00"`
 - Entry: a folder of git repos, at least one with an open workplan batch or audit report; a host that can start parallel agent sessions, or a headless agent CLI
-- Exit: triage: the table is printed and nothing is written. go/away: every child is retired with supervise-nt done, and the digest ends with a Closed section; never a silent end
+- Exit: triage: the table is printed and nothing is written. go/away: every child is retired with notify-nt supervise done, and the digest ends with a Closed section; never a silent end
 - Writes: only the fleet folder outside every repo, $NT_FLEET_HOME/<date>/ (brief.md, triage.md, calls.md, digest.md, logs); never a child's plan/ or worktree
 - Tools: Bash Glob Grep Read Write Agent
 
@@ -44,10 +44,10 @@ On entering a phase, read its Detail file first, then act. Do not read ahead.
 |---|---|---|
 | 1 Triage | A table: repo, open batch, runnable or excluded, the reason with a `path:line`, the machine it runs on, and whether a push to the default branch deploys. A GPU batch goes to a machine tagged `gpu` with no other GPU child, else it is excluded. Read-only. `triage` mode ends here. | `references/fleet/triage.md` |
 | 2 Brief | `brief.md` written once, before the first launch, holding every foreseeable constraint (below). Attended: shown to the owner as a veto window. | `references/fleet/launch.md` |
-| 3 Launch | One child per runnable repo, up to `max`, each told to obey the brief. Each child is registered with `/supervise-nt` under scope `fleet-<date>`; one detached supervisor runs. | `references/fleet/launch.md` |
+| 3 Launch | One child per runnable repo, up to `max`, each told to obey the brief. Each child is registered with `/notify-nt supervise` under scope `fleet-<date>`; one detached supervisor runs. | `references/fleet/launch.md` |
 | 4 Broadcast | A constraint change the brief could not foresee is appended to `brief.md` with its time and sent to every child. Afterwards, check each child for work that started before the message landed. | `references/fleet/relay.md` |
 | 5 Harvest | Needs-you lines from every child's record, asked at most 4 at a time with a recommended default each, and each answer relayed to its child as an explicit instruction. | `references/fleet/relay.md` |
-| 6 Check-ins | About every 20 minutes: supervise-nt checkin, read each child's record, rewrite `digest.md`, harvest again. `away` takes safe defaults and logs each call in `calls.md`. | `references/fleet/unattended.md` |
+| 6 Check-ins | About every 20 minutes: notify-nt supervise checkin, read each child's record, rewrite `digest.md`, harvest again. `away` takes safe defaults and logs each call in `calls.md`. | `references/fleet/unattended.md` |
 | 7 Close | All children idle or ended, or the stop time reached: final digest, every child retired, supervisor stopped by its pidfile, one `/notify-nt`, and a what-stays list. | `references/fleet/unattended.md` |
 
 ## The constraint brief (stop-lines for every child)

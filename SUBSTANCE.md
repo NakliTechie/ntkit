@@ -257,7 +257,7 @@ build. Each principle binds every skill, present and future.
 ## 8. Delegated work that outlives the session
 
 Work the harness cannot see (a cloud job, a long detached script, another agent's CLI) fails
-quietly: a stalled job and a slow one look the same from inside the session. `/supervise-nt` is the
+quietly: a stalled job and a slow one look the same from inside the session. `/notify-nt supervise` is the
 tool; these five rules bind every skill that hands work off.
 
 1. **Register before launch.** Unregistered work is unsupervised.

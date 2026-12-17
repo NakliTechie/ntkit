@@ -1,8 +1,8 @@
 #!/bin/sh
-# supervise-nt/bin/supervise.sh: register (ETA units, refused kinds and names), checkin and status,
+# notify-nt/bin/supervise.sh: register (ETA units, refused kinds and names), checkin and status,
 # probe-ended and overdue states, done records, and the supervisor's three exits (idle, stale, overdue).
 set -eu
-S=$(cd "$(dirname "$0")/.." && pwd)/skills/supervise-nt/bin/supervise.sh
+S=$(cd "$(dirname "$0")/.." && pwd)/skills/notify-nt/bin/supervise.sh
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 export NT_SUPERVISE_HOME=$t/state NT_SUPERVISE_SCOPE=proj NT_SUPERVISE_NO_NOTIFY=1
 D=$t/state/proj; bad=0

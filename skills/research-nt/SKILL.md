@@ -48,7 +48,7 @@ Example: `/research-nt "how do open deep-research harnesses verify citations"`. 
 
 ## Work that outlives the session
 
-Register only external CLI agents (another model family run through its own CLI), and only when ``sh $SKILL/../supervise-nt/bin/supervise.sh`` exists: before launch, with a probe and an ETA, retired when its answer is read (`/supervise-nt`). In-session subagents are tracked by the harness and are not registered. Without that skill installed, skip this silently.
+Register only external CLI agents (another model family run through its own CLI), and only when ``sh $SKILL/../notify-nt/bin/supervise.sh`` exists: before launch, with a probe and an ETA, retired when its answer is read (`/notify-nt supervise`). In-session subagents are tracked by the harness and are not registered. Without that skill installed, skip this silently.
 
 ## The run
 

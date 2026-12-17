@@ -56,7 +56,7 @@ On entering a phase, read its file, then act. The Outcome column is the contract
 
 ## Work that outlives the session
 
-When a leg, a fork or a child runs where the harness cannot see it (a cloud machine, a detached script, another agent's CLI) and ``sh $SKILL/../supervise-nt/bin/supervise.sh`` exists, register it before launch with a probe and an ETA, start its detached supervisor once, check in every 15 minutes and retire it at the end (`/supervise-nt`). Without that skill installed, skip this silently.
+When a leg, a fork or a child runs where the harness cannot see it (a cloud machine, a detached script, another agent's CLI) and ``sh $SKILL/../notify-nt/bin/supervise.sh`` exists, register it before launch with a probe and an ETA, start its detached supervisor once, check in every 15 minutes and retire it at the end (`/notify-nt supervise`). Without that skill installed, skip this silently.
 
 ## Stop-lines
 

@@ -20,7 +20,7 @@ Every call runs `continuum` locally with `--host <user@host> --state <remote sta
 | read | `status --block <id>` for running or ended. The record is a file in the remote repo; read it with a short block, `open --cwd <repo> -- cat plan/<record>`, then `events --block <id>` for its output. |
 | stop | `acquire --block <id>`, then `stop --block <id>`, then `release --block <id>`. Stop needs the 60-second control lease. |
 
-Register each remote child with `/supervise-nt` as kind `agent`, with a probe that exits 0 while `status --block <id>` reports the block running. Give the probe the 60-second limit in mind, because each call opens an SSH connection.
+Register each remote child with `/notify-nt supervise` as kind `agent`, with a probe that exits 0 while `status --block <id>` reports the block running. Give the probe the 60-second limit in mind, because each call opens an SSH connection.
 
 Continuum structured agent sessions (ACP) end when the daemon restarts, so the fleet uses PTY blocks, which survive a restart. A daemon restart during a run shows as a gap in the block's history; note it in the digest.
 

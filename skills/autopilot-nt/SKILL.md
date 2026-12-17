@@ -55,7 +55,7 @@ Anything ambiguous about reversibility is a stop-line. Standing global stop-sign
 
 ## Work that outlives the session
 
-When the run is launched detached or on a schedule, or starts a job the harness cannot see (a cloud machine, a long script, another agent's CLI), and ``sh $SKILL/../supervise-nt/bin/supervise.sh`` exists, register that work before launch with a probe and an ETA and retire it in the report (`/supervise-nt`). Without that skill installed, skip this silently.
+When the run is launched detached or on a schedule, or starts a job the harness cannot see (a cloud machine, a long script, another agent's CLI), and ``sh $SKILL/../notify-nt/bin/supervise.sh`` exists, register that work before launch with a probe and an ETA and retire it in the report (`/notify-nt supervise`). Without that skill installed, skip this silently.
 
 ## Impact declaration
 

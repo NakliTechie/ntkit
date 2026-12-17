@@ -56,10 +56,10 @@ Register every child before the next one starts, so no child runs unsupervised:
 
 ```bash
 export NT_SUPERVISE_SCOPE=fleet-<date>
-sh $SKILL/../supervise-nt/bin/supervise.sh register <repo> agent --eta <budget> --note '<batch>' [--probe 'kill -0 <pid>']
+sh $SKILL/../notify-nt/bin/supervise.sh register <repo> agent --eta <budget> --note '<batch>' [--probe 'kill -0 <pid>']
 ```
 
-A child on a Continuum machine follows `references/fleet/continuum.md`. Headless children get the `kill -0` probe. Session children run without a probe and are retired by hand when they go idle. Start one supervisor for the scope, detached: `nohup sh $SKILL/../supervise-nt/bin/supervise.sh supervise >/dev/null 2>&1 &`. Without `/supervise-nt` installed, keep the same list in `digest.md` and check each child by hand at every check-in.
+A child on a Continuum machine follows `references/fleet/continuum.md`. Headless children get the `kill -0` probe. Session children run without a probe and are retired by hand when they go idle. Start one supervisor for the scope, detached: `nohup sh $SKILL/../notify-nt/bin/supervise.sh supervise >/dev/null 2>&1 &`. Without `/notify-nt supervise` installed, keep the same list in `digest.md` and check each child by hand at every check-in.
 
 When a child ends and runnable repos are still waiting, start the next one with the same brief, including its amendments.
 

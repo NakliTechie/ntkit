@@ -2,7 +2,7 @@
 
 Check in about every 20 minutes. Use the host's scheduler, a timed wake-up or a recurring loop; never a foreground sleep loop, because it cannot do the check-in work. Each check-in:
 
-1. Run `sh $SKILL/../supervise-nt/bin/supervise.sh checkin '<one line of what you saw>'` with `NT_SUPERVISE_SCOPE=fleet-<date>`.
+1. Run `sh $SKILL/../notify-nt/bin/supervise.sh checkin '<one line of what you saw>'` with `NT_SUPERVISE_SCOPE=fleet-<date>`.
 2. For each child, read its record and its branch:
    - **landed:** `git -C <repo> log --oneline <default>..autopilot/<date>` for commits on the run branch, and the merge commit on the default branch once it merges;
    - **progress:** items checked `[x]` out of the run's queue, as a percentage;
@@ -48,7 +48,7 @@ Every hash and percentage comes from the record or `git log`, never from a child
 Close when every child is idle or ended, or at the stop time. At the stop time, broadcast `Fleet stop: finish the current item, write your report, then stop.` and wait up to 30 minutes for the reports.
 
 1. Rewrite `digest.md` a last time and append `## Closed <HH:MM>` with one line per child: final gate, shipped or held, landed count, Needs-you count.
-2. Retire every child: `sh $SKILL/../supervise-nt/bin/supervise.sh done <repo> '<outcome>'`.
+2. Retire every child: `sh $SKILL/../notify-nt/bin/supervise.sh done <repo> '<outcome>'`.
 3. Stop the supervisor by its own pidfile, never by a process-name pattern, because that would stop other projects' supervisors.
 4. Fire `/notify-nt` once, with the digest's absolute path.
 

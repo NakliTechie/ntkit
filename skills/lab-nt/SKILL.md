@@ -1,6 +1,6 @@
 ---
 name: lab-nt
-description: "Turn an idea into a measured contract, then run bounded experiment legs."
+description: "Turn an idea or hill climb into a measured contract, then run bounded experiment legs."
 allowed-tools: Bash Glob Grep Read Edit Write Agent WebSearch WebFetch
 metadata:
   argument-hint: "[idea, e.g. \"can QAT recover fp16 quality at int4 in-browser\" | resume [<slug>] | status]"
@@ -14,6 +14,8 @@ metadata:
 It is recursive: a leg forks fresh-context branches at set points (fork-and-flush) and may open a child campaign for a sub-question with its own metric, to depth 2.
 
 **Experiment mode only.** The goal must reduce to a scalar a harness can read. If no real proxy metric exists, decline the launch and say so.
+
+**A hill climb is a campaign.** When the user asks to "hill climb", "climb", "push the score" or "work through the night" on a metric, run it as a `/lab-nt` campaign rather than as ad hoc iteration. A score that the loop reads after every step is a dev score: it chooses, it never proves. When the metric is scored over a dataset, the contract splits off held-out cases the loop never reads, and every claim outside the campaign (README, release notes, handback headline) quotes the held-out number, not the dev number.
 
 ## Inputs and defaults
 
@@ -29,6 +31,7 @@ Contract fields, each with its default, stated rather than asked:
 | stagnation | 8 experiments without a kept gain | STAGNANT |
 | forks | 3 per fork point, at 1/3 and 2/3 of a leg of 12+ experiments | `lab.py forks`; `off` disables |
 | fork brief | `journal` | `tip` gives forks only the contract and the tip, not the journal |
+| holdout | no default: `init` refuses until the contract states `--holdout <glob>...` or `--no-holdout` | `--holdout` for a metric scored over a dataset (the named case files must be locked; one recorded confirmation per leg, required for GOAL-MET); `--no-holdout` for a speed or size reading |
 | judge | on | planted cases must get their expected verdicts before experiment 1; `init --no-judge` only with the owner's say-so |
 | device | `own` | `shared` (one GPU, one benchmark box) serialises forks and children |
 | max depth | 2 | `lab.py child` refuses deeper |

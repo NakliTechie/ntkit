@@ -54,18 +54,21 @@ from ignored paths, such as a virtualenv, by glob.
 
 Subcommands and exit codes (0 ok; 1 refused or violated; 2 usage; 3 budget; 4 REVERT; 5 PARKED by the judge):
   init  <dir> --fence G.. --lock G.. --experiments N [--max-depth 2] [--max-legs 5] [--lower-is-better]
-        [--surprise X] [--no-judge]
+        [--surprise X] [--no-judge] (--holdout G.. | --no-holdout)
                              every lock glob must match a file; refuses a directory initialised before; X is the
                              high-surprise threshold in metric units (default: 10% of |predicted|, per experiment);
-                             --no-judge skips the judge (only with the owner's say-so)
+                             --no-judge skips the judge (only with the owner's say-so). One of --holdout or
+                             --no-holdout is required: --holdout G.. when the metric is scored over a dataset (G names
+                             the held-out case files; each glob must match a file and every match must be locked;
+                             GOAL-MET then needs a confirmed `holdout` for the leg), --no-holdout when it is not (a
+                             speed or size reading). The lock stops edits, not reads: keeping the loop from reading
+                             the held-out cases is the agent's rule, not something this script can enforce
   judge <dir> --case ID --expect V | --done
                              V is keep, revert or fail. Records one planted case: ID is an experiment predicted with
                              `predict --judge`, and got is its recorded outcome (refuses an ID with no such row or no
                              outcome yet, a repeated ID, a child or fork, a --no-judge campaign, a sealed judge);
                              exit 5 PARKED when got differs from expect. --done seals the judge: exit 5 PARKED when
                              any case mismatched; refused under 3 cases or when keep, revert or fail is never got
-        [--holdout]          the contract names held-out cases the loop never reads (lock them); GOAL-MET then
-                             needs a confirmed `holdout` for the leg
   holdout <dir> --base v.. --cand v.. --noise X
                              once per leg: readings of the start commit and the best-so-far on the held-out cases;
                              CONFIRMED (exit 0) when sign*(mean(cand) - mean(base)) > noise, else exit 4. A second
@@ -281,6 +284,17 @@ def cmd_init(a):
     overlap = [f for f in files if matches(f, a.fence)]
     if overlap:
         print("refused: locked files sit inside the fence: " + ", ".join(overlap)); return 1
+    if bool(a.holdout) == a.no_holdout:
+        print("refused: state --holdout G.. (the metric is scored over a dataset; G names the locked held-out case "
+              "files) or --no-holdout (a speed or size reading with no dataset)"); return 1
+    if a.holdout:
+        ho_files, ho_per = expand(a.holdout, each=True)
+        ho_empty = [g for g, hits in ho_per.items() if not hits]
+        if ho_empty:
+            print("refused: holdout globs match no file: " + ", ".join(ho_empty)); return 1
+        unlocked = [f for f in ho_files if f not in files]
+        if unlocked:
+            print("refused: held-out case files are not locked (add them to --lock): " + ", ".join(unlocked)); return 1
     if a.experiments < 1:
         print("refused: --experiments must be at least 1"); return 1
     if a.surprise is not None and not (math.isfinite(a.surprise) and a.surprise >= 0):
@@ -292,7 +306,7 @@ def cmd_init(a):
          "higher_is_better": not a.lower_is_better,
          "surprise_threshold": a.surprise, "ideas": {},
          "no_judge": a.no_judge, "judged": False, "judge": [],
-         "holdout_required": a.holdout, "holdouts": {}}
+         "holdout_required": bool(a.holdout), "holdout_globs": a.holdout or [], "holdouts": {}}
     save(a.dir, s)
     ledger("init", a.dir, experiments=a.experiments)
     print(f"ok: {len(files)} locked files, fence {a.fence}, {a.experiments} experiments, max depth {a.max_depth}"
@@ -791,7 +805,7 @@ def main(argv=None):
     i.add_argument("--max-legs", type=int, default=5)
     i.add_argument("--lower-is-better", action="store_true")
     i.add_argument("--surprise", type=float); i.add_argument("--no-judge", action="store_true")
-    i.add_argument("--holdout", action="store_true")
+    i.add_argument("--holdout", nargs="+", default=None); i.add_argument("--no-holdout", action="store_true")
     ho = sub.add_parser("holdout"); ho.add_argument("dir"); ho.add_argument("--base", type=float, nargs="+", required=True)
     ho.add_argument("--cand", type=float, nargs="+", required=True); ho.add_argument("--noise", type=float, required=True)
     rp = sub.add_parser("replay"); rp.add_argument("dir")

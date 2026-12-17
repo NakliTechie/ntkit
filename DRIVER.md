@@ -25,9 +25,9 @@ Ground them in the driver's real failure modes: an agent is context-poor, liable
 5. **Every failure names its remedy.** The error message is the documentation, delivered at the moment of need — what happened · what it means · the exact next command.
 6. **Crash-safe and idempotent.** Agents die mid-turn. Every write atomic; interrupted work leaves old state or new state, never a hybrid; everything safe to re-run.
 7. **The tool holds the memory.** Agent context is ephemeral; the tool keeps the trajectory (journal, log, lockfile) and renders it on demand. The anti-circling device lives in the product, not in the agent's head.
-8. **Accretive by mechanism, not intention.** Progress locks in structurally — ratchets, escaped-defect-becomes-coverage, append-only records — so the system gets better with use even when no one remembers to improve it.
+8. **Accretive by mechanism, not intention.** Progress locks in structurally — ratchets, escaped-defect-becomes-coverage, append-only records — so the system gets better with use even when no one remembers to improve it. A ratchet climbs on a dev set; claims come from a lockbox it never reads. An escaped defect becomes a regression test, never a benchmark item: once the loop has seen an example's failure, that example is dev data.
 9. **A tower, not a toolbox.** Layers of linked abstractions, each consuming only the layer below, each independently legible; the agent enters at the altitude its task needs.
-10. **The evaluator stays outside the loop — fail closed.** Whatever judges the agent (gates, verifiers, locks) must be unwritable by it, and when judgment itself is compromised the verdict is indeterminate, never green. A judge that can be ejected is not a judge.
+10. **The evaluator stays outside the loop — fail closed.** Whatever judges the agent (gates, verifiers, locks) must be unwritable by it, and the cases that back a claim kept out of its sight (its tools report pass counts for them, never the failing cases; a lock stops edits, not reads, so where no tool can hide them this is a rule the agent keeps), and when judgment itself is compromised the verdict is indeterminate, never green. A judge that can be ejected is not a judge.
 
 ## Self-check for a project's agent contract
 

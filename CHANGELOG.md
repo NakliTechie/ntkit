@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [5.0.0] — 2026-12-17
+
+Removes two features nobody used or that another tool now covers, and makes upgrades one command. A count across 277 project `plan/` folders found no `standing.md` anywhere, and the bundled brag video skill was 4.0 MB of the 4.9 MB `skills/` folder.
+
+### Breaking
+
+- `/ship-nt package` no longer bundles brag (latent-spaces/brag, about 270 files). The launch video uses a brag skill you install yourself; without one, package mode skips the video with the reason "brag not installed". `tests/brag-vendor.test.sh` is removed.
+- Standing questions (`plan/standing.md`, old MEMORY.md §7) are removed. `/replan-nt` no longer refreshes the file, `/resume-nt` no longer prints it, and plancheck no longer reads it. An existing `standing.md` is left alone and ignored.
+- MEMORY.md sections renumbered: Recall over the records is now §7, Assumptions is now §8. Every link in the kit points to the new anchors.
+
+### Added
+
+- `install.sh --list DIR` reports each skill as `same`, `differs` or `missing`, and names installed `*-nt` folders this checkout does not ship. It changes nothing.
+- `install.sh --update DIR` moves differing installed copies to `DIR/.ntkit-replaced-<time>/` and installs the checkout. Folders the kit does not ship are never touched. Combine either flag with `--claude`; the two flags together are refused.
+- AUTHORING §7: a review that did not run is not a clean review (one retry, then a status row per reviewer), and the author contests a finding only with evidence the reviewer could read.
+
 ## [4.0.0] — 2026-12-17
 
 Consolidates the kit from 25 commands to 15. Fewer names are easier to remember and cost less description budget in every session. Usage over the prior 60 days showed `/soc-nt` 7 uses, `/fleet-nt` 0, `/reclaim-nt` 7, `/demo-nt` 5 and `/supervise-nt` 0 (agents called its script directly).

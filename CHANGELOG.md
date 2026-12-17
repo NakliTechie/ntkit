@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [4.0.0] — 2026-12-17
+
 Consolidates the kit from 25 commands to 15. Fewer names are easier to remember and cost less description budget in every session. Usage over the prior 60 days showed `/soc-nt` 7 uses, `/fleet-nt` 0, `/reclaim-nt` 7, `/demo-nt` 5 and `/supervise-nt` 0 (agents called its script directly).
 
 ### Breaking

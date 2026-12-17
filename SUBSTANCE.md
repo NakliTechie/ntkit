@@ -250,7 +250,7 @@ build. Each principle binds every skill, present and future.
    skill first implements racing.
 8. **Isolate what attempts touch.** Each parallel attempt gets its own worktree, branch and port.
    Collisions in the archive were reused branch names and fixed ports, not shared files or the GPU.
-   Scarce shared resources get a claim (`proposals/dibs.md`, on branch `dibs-architecture`).
+   Scarce shared resources get a claim.
 9. **Gates are reviewed like code.** A gate that passes almost always, or whose failures are almost
    always false stops, is removed. Re-measure after each ntkit release that adds or changes a gate.
 

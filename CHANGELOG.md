@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [3.0.0] — 2026-12-17
+
 Separates the score a loop climbs on from the score a claim rests on. Prompted by a project whose agent tuned on its locked test set for two days under a "monotonic hill-climb ratchet" design: on 540 unseen examples its reported lead over the baseline vanished.
 
 ### Changed

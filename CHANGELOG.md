@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [5.1.0] — 2026-12-19
+
+Adds one mode to `/decide-nt` and no new command, so the kit stays at 15.
+
+### Added
+
+- `/decide-nt ground "<problem>"` works a stuck, high-stakes or unexplained-habit problem from checked facts. It marks each belief checked, reported or assumed, breaks the ones that carry the choice, prices the parts against the smallest version, builds three options from facts only, and tests the one belief the pick depends on. It writes `plan/ground-<date>-<slug>.md` and records nothing in `history.md` until the owner picks. Everyday problems get the usual answer and no file.
+- A with-and-without screen found no difference in outcome. Eight tasks each held one false belief in the problem statement and a file that contradicted it, in a two-file and an eleven-file folder; both arms (Sonnet, with and without the mode's text) found the false belief in all eight. The mode's measured effect is its structure (a classed belief table, tests marked run or not run), not better answers. A harder test, where the evidence is not in the folder, has not been run, and neither have the two new eval cases against a live model (`evals/run.sh 'decide-nt-ground-*'`, ceiling $3).
+
 ## [5.0.0] — 2026-12-17
 
 Removes two features nobody used or that another tool now covers, and makes upgrades one command. A count across 277 project `plan/` folders found no `standing.md` anywhere, and the bundled brag video skill was 4.0 MB of the 4.9 MB `skills/` folder.

@@ -77,6 +77,7 @@ The example uses the Claude Code CLI. Other hosts need their own non-interactive
 /scaffold-nt            # new project: folder, git, remote, seeded plan/, verification budget
 /resume-nt              # start of session: read the handoff, name the state, wait or go
 /decide-nt "<why>"      # mid-session: append a dated one-line decision
+                        #   ground "<problem>": test a hard problem's beliefs first, get three options
 /autopilot-nt           # anytime: work a workplan or goal, unattended, in its own worktree
                         #   fleet <folder>: triage many repos, run autopilot in each, keep a digest
 /lab-nt                 # research: shape an idea into a falsifiable contract, run bounded legs

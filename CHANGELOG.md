@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `/review-nt win [area] [nopr]` hunts a 10x or larger win in how an app runs. It measures a baseline first, sends read-only hunters to startup, rendering, network, database, memory and background work, builds each measured pick in its own worktree with before and after numbers and the bad conditions (huge account, slow network, old device, dropped connection), and keeps a running rank by size and risk in `plan/win-hunt-<date>.md`. Pull requests open by default (`nopr` keeps the branches local) and begin with `10WH (10x Win Hunt)`. The kit stays at 15 commands.
+
 ## [5.1.0] — 2026-12-19
 
 Adds one mode to `/decide-nt` and no new command, so the kit stays at 15.

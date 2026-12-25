@@ -88,6 +88,7 @@ The example uses the Claude Code CLI. Other hosts need their own non-interactive
                         #   walk [map]: drive each role (browser, CLI, TUI, API), fix bugs, leave a harness
                         #   live: the real deployed runtime, machine evidence (read-only on code)
                         #   harden: map a surface's paths, harden each in rounds
+                        #   win [nopr]: hunt a 10x performance win; measure first, one worktree per fix, ranked by size and risk
 /tidy-nt                # upkeep: clear what this session created; lists first, deletes by name
                         #   project: find the GB in old weights, worktrees, archives; Trash only on apply
 /traces-nt              # upkeep: investigate your agent traces (tracelens); findings with fix targets

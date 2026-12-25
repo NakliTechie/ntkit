@@ -25,6 +25,7 @@ Apache-2.0 notice: portions of `skills/review-nt/modes/code*` and `skills/review
 | Source | Idea used in |
 |---|---|
 | [labarba/sciwrite](https://github.com/labarba/sciwrite) (Lorena Barba; after Kristin Sainani's *Writing in the Sciences*), skill text CC BY 4.0 | `ATTEST.md` §0.3: a cap on findings per list, caveats apart from findings, no bare "This" |
+| [altryne/vstack](https://github.com/altryne/vstack) `my-cracked-friend` (no licence stated; three sentences, none copied) | `review-nt win`: a friend saw a 10x win; find it |
 | SWE-sweep, Lieret et al. 2026 ([paper](https://swesweep.com/paper)) | `review-nt code`: hunt bugs by the repo's own contracts |
 | [jnsahaj/skills](https://github.com/jnsahaj/skills) `zero-tech-debt` | `review-nt code`: one rule, one owner; structure tests; `autopilot-nt` loop |
 | Cursor `pstack` ([`model-the-domain`, `no-comments`](https://github.com/cursor/plugins/tree/main/pstack)) | `review-nt code`: parallel state; comments as symptoms |

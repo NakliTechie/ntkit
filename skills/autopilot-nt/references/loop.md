@@ -13,7 +13,7 @@ For each item, in order:
 4. **Commit it** — one focused commit per item (or tight cluster), by path, never `git add -A`. Never push per item; the run branch is pushed at passing batch boundaries, and the default branch only in Phase 5.
 5. **Log it** — flip `[ ]` → `[x]` in the file the item came from (the source report, `plan/workplan.md`, or this run's own queue), and append a progress-log row to this run's record: **what changed · evidence · result**. Evidence is a resolvable pointer (commit SHA, `file:line`, a check's output), never prose, and a check counts only when it ran after the last edit to the files it covers (`SUBSTANCE.md` §6.20). Result is the outcome state: `tests green` / `build clean` / `reverted` / `deferred: <why>` / `assumed: <why>`.
 
-Check the launch-contract budget (clock and item cap) between items; hitting it ends the run.
+Check the launch-contract budget (clock and item cap) between items; hitting it ends the run. When a semantic watcher (`$SKILL/../notify-nt/bin/watch.sh`) is active for this repo, run `watch.sh read-steer` between items; apply concrete steering or log why you declined it.
 
 **Back up at batch boundaries:** when a batch's boundary checks pass, `git push -u origin autopilot/<date>`: the run's own branch only, never the default branch, never force. A rejected push is logged and the run continues. A batch past about a day of work closes early and gets its checks (SUBSTANCE item 11).
 

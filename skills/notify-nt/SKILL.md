@@ -3,15 +3,17 @@ name: notify-nt
 description: "Desktop and phone pings; `supervise` watches work outliving the session, alerting when it stalls."
 allowed-tools: Bash
 metadata:
-  argument-hint: "<message> | supervise [register NAME KIND --probe CMD --eta MIN | checkin | status | done NAME]"
+  argument-hint: "<message> | supervise [register|checkin|status|done] | watch [init|snapshot|steer|read-steer|status|done]"
   entry: "any state"
-  exit: "ping attempted on every configured channel, never failing the caller; supervise: the delegation is registered, checked or retired"
-  writes: "nothing in the repo; supervise keeps state in $NT_SUPERVISE_HOME (default ~/.local/state/ntkit/supervise)"
+  exit: "ping attempted on every configured channel, never failing the caller; supervise/watch: state updated or retired"
+  writes: "nothing in the repo; supervise keeps state in $NT_SUPERVISE_HOME, watch in $NT_WATCH_HOME"
 ---
 
 Send a short completion ping to the user: one line, every configured channel, never block, never fail loudly.
 
 **`supervise` mode.** When the first word of the input is `supervise`, read `references/supervise.md` and follow it instead of the steps below. It registers delegated work that outlives the session (a cloud job, a detached script, another model's CLI), checks in on it, and alerts when it stalls or overruns. `$SKILL/bin/supervise.sh` is the tool; other skills call it at that path.
+
+**`watch` mode.** When the first word of the input is `watch`, read `references/watch.md` and follow it instead of the steps below. It manages a read-only 15-minute independent trajectory watcher and trigger-gated steering inbox (`$SKILL/bin/watch.sh`) for long `/autopilot-nt`, `/lab-nt`, or `/goal` runs.
 
 **Phone topic:** `NTFY_TOPIC` names an [ntfy.sh](https://ntfy.sh) topic (unguessable; the topic *is* the auth). Unset → skip the phone push.
 

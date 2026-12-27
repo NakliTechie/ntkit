@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `/review-nt slop` and `/review-nt tests-ci` modes (`skills/review-nt/modes/slop.md`, `skills/review-nt/modes/tests-ci.md`): isolate in a fresh worktree, fan out parallel read-only hunters, challenge the plan and final diff with a cross-provider `--reviewer <model>`, support `--stacked` PRs and `--report-only`, and enforce computed (never estimated) before/after metrics.
+
 ## [5.2.0] — 2026-12-27
 
 ### Added

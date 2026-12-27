@@ -65,3 +65,12 @@ Scope: since <date> · project <name|all> · signal <name|all> · index built <b
 cd <your tracelens data directory>
 /traces-nt since=2026-09-01 signal=approval_stall top=3
 ```
+
+## Cross-agent transcript recall (`bin/recall.py`)
+
+For ad-hoc mid-task recall of un-logged rationale across Claude Code, Codex, and Antigravity sessions (secret-redacted, SQLite FTS5 at `~/.cache/ntkit/recall.sqlite`):
+
+```
+python3 "$SKILL/bin/recall.py" index
+python3 "$SKILL/bin/recall.py" search "<query>" [--agent claude|codex|agy] [--limit 8]
+```

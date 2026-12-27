@@ -20,16 +20,16 @@ State the area, whether pull requests will open, hunters, scratch data and measu
 
 | Phase | Outcome |
 |---|---|
-| 1 Baseline | Measure what happens today, before any proposal: for each area one repeatable command, the machine, the number of runs, the median and the spread. Use the app's own test or seed data, never real accounts. A path that cannot be measured is listed `not measured` and cannot produce a candidate. |
+| 1 Baseline | Measure what happens today, before any proposal: for each area one repeatable command, the machine, the number of runs, the median and the spread. Pin the measurement/judge harness with its SHA-256 hash (`shasum -a 256`) and declare the allowed numerical parity tier (`N0` bit-exact, `N1` within baseline seed noise, or `N2` bounded approximate). Use the app's own test or seed data, never real accounts. A path that cannot be measured is listed `not measured` and cannot produce a candidate. |
 | 2 Hunt | One hunter per area, in parallel, read-only. Each returns candidates, every one with the measured share of the baseline it controls and the arithmetic for the best case. A theory without a number goes to an `unmeasured notes` list. |
 | 3 Pick | Keep the candidates whose measured share could plausibly move the metric 10x or more, then any smaller win that is cheap and low risk. Re-measure each pick yourself before building, because a hunter's number is a claim. |
-| 4 Build | Each pick gets its own agent, worktree and branch. The agent measures before and after with the same harness, and the existing tests pass; a faster wrong answer is not a win. It then runs the bad conditions: a huge account (data many times the seed size), a slow network (throttled), an old device (limited CPU and memory), and a dropped connection mid-request. A condition that cannot be made is reported `not exercised`, never skipped silently. |
+| 4 Build | Each pick gets its own agent, worktree and branch. Verify the measurement/judge script's SHA-256 matches Phase 1 before accepting any win. The agent measures before and after with the same harness, records its achieved parity tier (`N0`, `N1`, or `N2`), and the existing tests pass; a faster wrong answer or looser-than-allowed parity tier is not a win. It then runs the bad conditions: a huge account (data many times the seed size), a slow network (throttled), an old device (limited CPU and memory), and a dropped connection mid-request. A condition that cannot be made is reported `not exercised`, never skipped silently. |
 | 5 Pull requests | Unless `nopr`. Push only the `win/<slug>` branches and open one pull request per win. The description begins with the line `10WH (10x Win Hunt)`, then the before and after table, the bad-conditions table, the risk level and how to revert. One pull request per win. |
 | 6 Ranking | After each pull request is made (or each branch finished, with `nopr`), update the running rank in `plan/win-hunt-<date>.md`. |
 
 ## The running rank
 
-One row per win: name, branch or pull request, measured factor, **size** (high: 10x or more, medium: 2x to under 10x, low: under 2x), **risk** (high, medium or low), bad-conditions result. Sort by size, largest first, then by risk, lowest first, so the top row is the biggest win that is safest to ship.
+One row per win: name, branch or pull request, measured factor, **parity** (`N0` bit-exact, `N1` within seed noise, `N2` bounded approximate), **size** (high: 10x or more, medium: 2x to under 10x, low: under 2x), **risk** (high, medium or low), bad-conditions result. Sort by size, largest first, then by risk, lowest first, so the top row is the biggest win that is safest to ship.
 
 - **Low risk:** isolated change, covered by tests, trivial to revert.
 - **Medium risk:** touches a shared path or changes behaviour under load.

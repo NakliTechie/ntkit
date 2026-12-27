@@ -33,6 +33,7 @@ Contract fields, each with its default, stated rather than asked:
 | fork brief | `journal` | `tip` gives forks only the contract and the tip, not the journal |
 | holdout | no default: `init` refuses until the contract states `--holdout <glob>...` or `--no-holdout` | `--holdout` for a metric scored over a dataset (the named case files must be locked; one recorded confirmation per leg, required for GOAL-MET); `--no-holdout` for a speed or size reading |
 | judge | on | planted cases must get their expected verdicts before experiment 1; `init --no-judge` only with the owner's say-so |
+| parity tier | none (optional `--parity-tier N0\|N1\|N2`) | `N0` bit-exact · `N1` lossless within baseline seed noise · `N2` bounded approximate; `lab.py keep` rejects candidates looser than the contract tier alongside SHA-256 locked judge scripts |
 | device | `own` | `shared` (one GPU, one benchmark box) serialises forks and children |
 | max depth | 2 | `lab.py child` refuses deeper |
 | gates | none | commands that must pass on the same commit before its metric counts |

@@ -306,10 +306,12 @@ def cmd_init(a):
          "higher_is_better": not a.lower_is_better,
          "surprise_threshold": a.surprise, "ideas": {},
          "no_judge": a.no_judge, "judged": False, "judge": [],
+         "parity_tier": a.parity_tier,
          "holdout_required": bool(a.holdout), "holdout_globs": a.holdout or [], "holdouts": {}}
     save(a.dir, s)
     ledger("init", a.dir, experiments=a.experiments)
     print(f"ok: {len(files)} locked files, fence {a.fence}, {a.experiments} experiments, max depth {a.max_depth}"
+          + (f", parity tier {a.parity_tier}" if a.parity_tier else "")
           + ("; held-out confirmation required for GOAL-MET" if a.holdout else ""))
     return 0
 
@@ -575,6 +577,17 @@ def cmd_keep(a):
     elif a.gate != "pass":
         print("REVERT: the gate failed for this commit, so its metric does not count")
         record(a.dir, s, a.id, row, "fail", None); return 4
+    req_tier = s.get("parity_tier")
+    cand_tier = getattr(a, "parity_tier", None)
+    if req_tier is not None:
+        if cand_tier is None:
+            print(f"refused: campaign requires --parity-tier (at least as strict as {req_tier}: N0 bit-exact, N1 seed-noise, N2 bounded approximate)"); return 1
+        rank = {"N0": 0, "N1": 1, "N2": 2}
+        if rank[cand_tier] > rank[req_tier]:
+            print(f"REVERT: candidate parity tier {cand_tier} is looser than campaign contract {req_tier}")
+            record(a.dir, s, a.id, row, "fail", None); return 4
+    if cand_tier is not None:
+        row["parity_tier"] = cand_tier
     inp = {k: getattr(a, k) for k in ("noise", "base", "cand", "control", "paired", "paired_cand",
                                       "confirm", "confirm_base", "confirm_paired")}
     verdict, lines, actual = decide(sign, inp, row["predicted"], threshold(s, row["predicted"]))
@@ -805,6 +818,7 @@ def main(argv=None):
     i.add_argument("--max-legs", type=int, default=5)
     i.add_argument("--lower-is-better", action="store_true")
     i.add_argument("--surprise", type=float); i.add_argument("--no-judge", action="store_true")
+    i.add_argument("--parity-tier", choices=["N0", "N1", "N2"], default=None)
     i.add_argument("--holdout", nargs="+", default=None); i.add_argument("--no-holdout", action="store_true")
     ho = sub.add_parser("holdout"); ho.add_argument("dir"); ho.add_argument("--base", type=float, nargs="+", required=True)
     ho.add_argument("--cand", type=float, nargs="+", required=True); ho.add_argument("--noise", type=float, required=True)
@@ -814,6 +828,7 @@ def main(argv=None):
     k = sub.add_parser("keep"); k.add_argument("dir"); k.add_argument("--noise", type=float)
     k.add_argument("--id", required=True); k.add_argument("--actual", type=float)
     k.add_argument("--gate", choices=["pass", "fail", "known"], required=True); k.add_argument("--failures", nargs="+")
+    k.add_argument("--parity-tier", choices=["N0", "N1", "N2"], default=None)
     bl = sub.add_parser("baseline"); bl.add_argument("dir"); bl.add_argument("--failures", nargs="+")
     k.add_argument("--base", type=float, nargs="+"); k.add_argument("--cand", type=float, nargs="+")
     k.add_argument("--paired", type=float, nargs="+"); k.add_argument("--paired-cand", type=float, nargs="+")

@@ -5,6 +5,7 @@
 ### Added
 
 - `/review-nt slop` and `/review-nt tests-ci` modes (`skills/review-nt/modes/slop.md`, `skills/review-nt/modes/tests-ci.md`): isolate in a fresh worktree, fan out parallel read-only hunters, challenge the plan and final diff with a cross-provider `--reviewer <model>`, split multi-subsystem cleanups into stacked PRs by default (plus `--report-only` and `nopr`), and enforce computed (never estimated) before/after metrics.
+- `lab-nt` (`skills/lab-nt/bin/lab.py`, `tests/lab-parity.test.sh`) and `/review-nt win`: added `N0`/`N1`/`N2` numerical parity tiers (`N0` bit-exact, `N1` within baseline seed noise, `N2` bounded approximate) and SHA-256 frozen judge pinning so candidates looser than the contract tier are rejected automatically.
 
 ## [5.2.0] — 2026-12-27
 

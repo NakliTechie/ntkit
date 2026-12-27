@@ -2,9 +2,13 @@
 
 ## [Unreleased]
 
+## [5.2.0] — 2026-12-27
+
 ### Added
 
 - `/review-nt win [area] [nopr]` hunts a 10x or larger win in how an app runs. It measures a baseline first, sends read-only hunters to startup, rendering, network, database, memory and background work, builds each measured pick in its own worktree with before and after numbers and the bad conditions (huge account, slow network, old device, dropped connection), and keeps a running rank by size and risk in `plan/win-hunt-<date>.md`. Pull requests open by default (`nopr` keeps the branches local) and begin with `10WH (10x Win Hunt)`. The kit stays at 15 commands.
+- `/notify-nt watch` (`skills/notify-nt/bin/watch.sh`, `tests/watch.test.sh`) and `autopilot-nt` steer pickup (`read-steer` hook): semantic Tier-1.5 watcher that monitors active agent trajectories for repeated errors or drift and writes steering guidance without interrupting healthy runs.
+- Cross-agent transcript recall (`skills/traces-nt/bin/recall.py`, `tests/recall.test.sh`): stdlib Python + SQLite FTS5 incremental indexer and secret-redacted search across Claude Code, Codex, and Antigravity sessions.
 
 ## [5.1.0] — 2026-12-19
 

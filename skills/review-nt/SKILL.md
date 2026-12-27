@@ -3,7 +3,7 @@ name: review-nt
 description: "Audit code, UX, slop, tests/CI, or live apps; walk roles, harden surfaces, hunt wins."
 allowed-tools: Bash Glob Grep Read Edit Write Agent SendUserFile mcp__computer-use__* mcp__Claude_Code_iOS_Simulator__* mcp__Claude_Browser__* mcp__claude-in-chrome__* mcp__plugin_chrome-devtools-mcp_chrome-devtools__*
 metadata:
-  argument-hint: "<code | ux | walk [map] | live | harden | win [nopr] | slop | tests-ci> [mode input], e.g. \"code src/api\" | \"slop --report-only\" | \"tests-ci --stacked\""
+  argument-hint: "<code | ux | walk [map] | live | harden | win [nopr] | slop | tests-ci> [mode input], e.g. \"code src/api\" | \"slop --report-only\" | \"tests-ci\""
   entry: "a mode named in the invocation or inferred from context; then that mode's own entry, stated in its file's Mode contract"
   exit: "the chosen mode's exit check passes (its Mode contract), or the mode refuses with the guard named"
   writes: "code: plan/forward-pass-<date>.md. ux: plan/ux-review-<date>.md and its -run/ folder. walk: code, the verification harness and feature map, plan/walkthrough-<date>.md (map: plan/walkthrough-map-<date>.md). live: plan/live-check-<date>.md. harden: code, plan/harden-<date>.md, verify/neuter-matrix.md rows, status flips on existing workplan items. win: code on win/<slug> branches in their own worktrees, plan/win-hunt-<date>.md; pull requests unless nopr. slop: plan/slop-audit-<date>.md, slop/<slug> branches/PRs unless --report-only or nopr. tests-ci: plan/tests-ci-audit-<date>.md, tests-ci/<slug> branches/PRs unless --report-only or nopr"
@@ -37,4 +37,4 @@ The first word of the input names the mode; the rest is that mode's input. Empty
 
 Report file names are fixed by mode (`plan/forward-pass-<date>.md`, `plan/ux-review-<date>.md`, `plan/walkthrough-<date>.md`, `plan/live-check-<date>.md`, `plan/harden-<date>.md`, `plan/win-hunt-<date>.md`, `plan/slop-audit-<date>.md`, `plan/tests-ci-audit-<date>.md`), because `/ship-nt release`, `/autopilot-nt` and plancheck read them by name.
 
-Examples: `/review-nt code security` · `/review-nt ux first-run web` · `/review-nt walk admin` · `/review-nt walk map` · `/review-nt live voice-clone` · `/review-nt harden "the public API"` · `/review-nt win memory` · `/review-nt slop --report-only` · `/review-nt tests-ci --stacked`
+Examples: `/review-nt code security` · `/review-nt ux first-run web` · `/review-nt walk admin` · `/review-nt walk map` · `/review-nt live voice-clone` · `/review-nt harden "the public API"` · `/review-nt win memory` · `/review-nt slop --report-only` · `/review-nt tests-ci`

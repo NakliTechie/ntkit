@@ -1,6 +1,6 @@
 **Mode contract** (`/review-nt slop`)
 
-- Invocation: `/review-nt slop [scope, e.g. "src/"] [--reviewer <model>] [--stacked] [--report-only | nopr]`
+- Invocation: `/review-nt slop [scope, e.g. "src/"] [--reviewer <model>] [--report-only | nopr]`
 - Entry: a git repository with a runnable check or test suite, so behavior preservation can be verified. Not in a git repo: refuse and say why
 - Exit: with `--report-only`, `plan/slop-audit-<date>.md` holds a prioritized `path:line` findings table and computed counts; otherwise, reviewed branch(es) (`slop/<slug>` in `.worktrees/slop-<slug>`) pass the repo's full check suite and cross-provider review, open PR(s) unless `nopr`, and record exact before/after metrics in `plan/slop-audit-<date>.md`
 - Writes: `plan/slop-audit-<date>.md`; unless `--report-only`, code on `slop/<slug>` branches in isolated worktrees; pull requests unless `nopr` or `--report-only`
@@ -22,11 +22,11 @@ Hunt AI-generated code slop and delete or simplify it while keeping behavior int
 
 - **Scope.** Default: whole repository (excluding vendored, generated, and `plan/` directories). Narrow when the invocation names a path or subsystem.
 - **`--reviewer <model>`.** Default: a strong model on a **different provider** than the authoring agent (e.g., Codex when Claude or Gemini authors). Used twice: to challenge the plan before editing, and to review the final diff before opening PRs. If no second provider is available, state it in the report and run a fresh-context reviewer on the same provider.
-- **`--stacked`.** Default: on when the audit spans multiple independent subsystems; group changes into small, logical, reviewable stacked PRs instead of one giant cleanup PR.
 - **`--report-only`.** Audit and write `plan/slop-audit-<date>.md` without editing files, creating worktrees, or opening PRs.
 - **`nopr`.** Keep `slop/<slug>` branches local and write PR descriptions into the report. Never auto-merge.
+- **Stacked PRs (implicit).** When an audit spans multiple independent or dependent subsystems, split changes into small, logical, reviewable stacked PRs automatically — never bundle unrelated cleanups into one giant PR.
 
-State scope, reviewer, `--stacked`, `--report-only`/`nopr`, and the repo's verification command in one block, then start.
+State scope, reviewer, `--report-only`/`nopr`, and the repo's verification command in one block, then start.
 
 ## The run
 

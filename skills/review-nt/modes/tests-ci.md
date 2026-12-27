@@ -1,6 +1,6 @@
 **Mode contract** (`/review-nt tests-ci`)
 
-- Invocation: `/review-nt tests-ci [scope, e.g. "tests/" | ".github/workflows"] [--reviewer <model>] [--stacked] [--report-only | nopr]`
+- Invocation: `/review-nt tests-ci [scope, e.g. "tests/" | ".github/workflows"] [--reviewer <model>] [--report-only | nopr]`
 - Entry: a git repository with a test suite and/or CI workflow configuration. Neither present: refuse and say why
 - Exit: with `--report-only`, `plan/tests-ci-audit-<date>.md` holds prioritized `path:line` findings and measured timings; otherwise, reviewed branch(es) (`tests-ci/<slug>` in `.worktrees/tests-ci-<slug>`) pass the full test suite and cross-provider review, open PR(s) unless `nopr`, and record exact before/after test and CI metrics in `plan/tests-ci-audit-<date>.md`
 - Writes: `plan/tests-ci-audit-<date>.md`; unless `--report-only`, code/test/CI edits on `tests-ci/<slug>` branches in isolated worktrees; pull requests unless `nopr` or `--report-only`
@@ -19,11 +19,11 @@ Purge low-value fluff tests, consolidate fragmented test suites by behavior, and
 
 - **Scope.** Default: all test directories and CI workflow files (`.github/workflows/`, `Makefile`, `package.json`, `pyproject.toml`, `Cargo.toml`).
 - **`--reviewer <model>`.** Default: a strong model on a **different provider** than the authoring agent. Challenges the prune/consolidation plan before editing (specifically checking that no real regression coverage is dropped) and reviews the final diff before PRs. If unavailable, disclose it and use a fresh-context reviewer on the same provider.
-- **`--stacked`.** Default: on when test cleanups and CI pipeline changes are both present (keep test refactors and CI changes in separate reviewable PRs).
 - **`--report-only`.** Measure and write `plan/tests-ci-audit-<date>.md` without editing files or opening PRs.
 - **`nopr`.** Keep `tests-ci/<slug>` branches local and write PR descriptions into the report. Never auto-merge.
+- **Stacked PRs (implicit).** Keep test cleanups and CI pipeline changes (and distinct subsystem suites) in separate, logical stacked PRs automatically — never bundle them into one giant PR.
 
-State scope, reviewer, `--stacked`, `--report-only`/`nopr`, and baseline test command in one block, then start.
+State scope, reviewer, `--report-only`/`nopr`, and baseline test command in one block, then start.
 
 ## The run
 

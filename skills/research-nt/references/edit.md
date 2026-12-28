@@ -33,6 +33,8 @@ Retain every main and unit heading once, in spec order. Keep required entities i
 units; a cross-reference can preserve the name and point to the explanation elsewhere.
 Never reword a required entity's name: keep it exactly as the spec writes it, even inside a MERGE.
 Preserve the title and Not covered block. Do not change section files or the draft.
+Never DELETE or smooth over a conflicting finding, failed replication, or contrary case from another
+unit; keep both attributed with their sources and add a VERIFY note if unresolved.
 List a removed URL in a DELETE directive even when the surrounding operation is MERGE.
 List VERIFY concerns in run.md unless the claim sample resolves them. You do not fix factual claims yourself.
 

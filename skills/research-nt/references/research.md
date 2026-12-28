@@ -10,7 +10,7 @@ Read `$RUN/spec.md` for the unit ids and titles. Reading the spec is fine; it is
 
 ## Launch
 
-`mkdir -p $RUN/sections`. Then one research subagent per unit using the model policy in SKILL.md, in parallel within host capacity. Queue excess units; never combine owners into one context. Each gets the researcher brief below with every `<…>` filled:
+`mkdir -p $RUN/sections`. Before fanning out all units, check `$RUN/fetch-log.jsonl` for at least one non-thin `status: "ok"` fetch from this session. If none exists (for example, on a `go <slug>` resume in a new environment or a vault-only plan), launch one canary unit first and confirm it can search and fetch external sources before launching the rest. Otherwise launch one research subagent per unit using the model policy in SKILL.md, in parallel within host capacity. Queue excess units; never combine owners into one context. Each gets the researcher brief below with every `<…>` filled:
 
 - `<fetch cap>` = `fetches_per_section`; `<rounds>` = `tool_rounds`;
 - `<target words>` = `words` ÷ number of units, rounded down.
@@ -63,7 +63,13 @@ Coverage
   cover one, end the file with a line `Omitted: <name> — <reason>`.
 - Fetch each Source lead before you rely on it. Replace a weak or unreachable lead with a better
   primary source found by search. A lead is never evidence until fetched.
-- Search snippets are leads, not evidence.
+- Search snippets are leads, not evidence. Do not stop at thin landing pages or JS shells: if
+  `fetch.py` flags a fetch as `THIN` (< 800 chars), fetch a primary doc, paper, or repo file, or
+  re-fetch the rendered page via browser `--stdin` before citing it. `check.py section` rejects
+  citations whose only fetches are thin.
+- Search-smuggling check: before relying on a search, ask "Could the opposite answer have turned up
+  in this search?" When evidence is incomplete, state what population it covers and what missing
+  cases could reverse the conclusion.
 - Prefer primary and authoritative sources. Date any claim that can go out of date.
 - When a claim rests on one paper's or one project's headline number, spend one search on independent
   replications: the paper's id or title with "replication", "reproduce" or "reproduction", on GitHub,

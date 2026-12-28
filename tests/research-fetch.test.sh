@@ -21,7 +21,9 @@ PAGES = {
         b"<html><head><title>Markowitz &amp; the frontier</title><style>p{}</style></head><body>"
         b"<nav>Home | About</nav><script>var secret = 'SCRIPT-TEXT';</script>"
         b"<h1>Portfolio Selection</h1><p>Diversification lowers variance.</p>"
-        b"<p>Second&nbsp;paragraph.</p><footer>FOOTER-TEXT</footer></body></html>"),
+        b"<p>Second&nbsp;paragraph.</p>"
+        + (b"<p>Mean-variance optimization balances expected return against portfolio covariance across assets.</p>" * 10)
+        + b"<footer>FOOTER-TEXT</footer></body></html>"),
     "/notes.txt": ("text/plain", b"Plain notes.\nLine two."),
     "/empty.html": ("text/html", b"<html><body><script>render()</script></body></html>"),
     "/image.png": ("image/png", b"\x89PNG\r\n"),

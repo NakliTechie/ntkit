@@ -53,6 +53,7 @@ from pathlib import Path
 from urllib.parse import parse_qsl, unquote, urlencode, urlsplit, urlunsplit
 
 SETTINGS_DEFAULTS = {"sections": 8, "words": 5000, "fetches_per_section": 15, "tool_rounds": 20}
+THIN_CHARS = 800
 REQUIRED_BLOCKS = ("what to cover", "research questions", "required entities", "source leads")
 OPTIONAL_BLOCKS = ("presentation",)
 EDITING_VERBS = ("DELETE", "MERGE", "MOVE", "CROSS-REFERENCE")
@@ -407,10 +408,19 @@ def load_log(run: Path) -> tuple[list[dict], list[str]]:
     return entries, bad
 
 
+def is_thin(entry: dict) -> bool:
+    """True when a successful fetch fell below THIN_CHARS; legacy rows lacking thin/chars are not thin."""
+    if isinstance(entry.get("thin"), bool):
+        return entry["thin"]
+    if isinstance(entry.get("chars"), int):
+        return entry["chars"] < THIN_CHARS
+    return False
+
+
 def fetched_ok(entries: list[dict]) -> dict[str, dict]:
     ok = {}
     for e in entries:
-        if e.get("status") == "ok":
+        if e.get("status") == "ok" and not is_thin(e):
             for u in (e.get("url"), e.get("final_url")):
                 if u:
                     ok[normalize_url(u)] = e
@@ -418,8 +428,14 @@ def fetched_ok(entries: list[dict]) -> dict[str, dict]:
 
 
 def provenance(entries: list[dict]):
-    """A function naming why a cited URL is not evidence, or None when a fetch succeeded."""
+    """A function naming why a cited URL is not evidence, or None when a non-thin fetch succeeded."""
     ok = fetched_ok(entries)
+    thin = {}
+    for e in entries:
+        if e.get("status") == "ok" and is_thin(e):
+            for u in (e.get("url"), e.get("final_url")):
+                if u:
+                    thin[normalize_url(u)] = e.get("chars", 0)
     failed = {normalize_url(e["url"]): e.get("error") or e.get("status")
               for e in entries if e.get("status") != "ok" and e.get("url")}
 
@@ -427,6 +443,8 @@ def provenance(entries: list[dict]):
         key = normalize_url(url)
         if key in ok:
             return None
+        if key in thin:
+            return f"thin fetch only ({thin[key]} chars < {THIN_CHARS}; fetch a primary source or re-fetch via --stdin)"
         return f"fetch failed ({failed[key]})" if key in failed else "never fetched"
     return why_not
 
